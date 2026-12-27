@@ -4,6 +4,7 @@ import { LangCode, MockAttempt, SatDomain, SatQuestion } from '../types/sat';
 import { getDesmosTipByLang, getExplanationByLang, TRANSLATIONS } from '../lib/i18n';
 import { isQuestionAnswerCorrect } from '../lib/scoring';
 import { MathText } from './MathText';
+import { QuestionFigure } from './QuestionFigure';
 
 interface MockScoreReportProps {
   attempt: MockAttempt;
@@ -132,6 +133,8 @@ export const MockScoreReport: React.FC<MockScoreReportProps> = ({
         </div>
       </div>
 
+      <p className="text-xs text-[var(--text-muted)] leading-relaxed">{t.mock.estimateNote}</p>
+
       {/* Domain Breakdown */}
       <div className="mk-card rounded-[16px] p-6 space-y-4">
         <h2 className="text-base font-extrabold text-[var(--text-heading)]">
@@ -217,7 +220,23 @@ export const MockScoreReport: React.FC<MockScoreReportProps> = ({
                 </div>
 
                 <div className="text-sm text-[var(--text-heading)] leading-relaxed">
-                  <MathText text={q.promptEn} />
+                  {q.figure && (
+                    <div className="mb-3 bg-white rounded-[12px] p-2 inline-block border border-[var(--border-color)]">
+                      <QuestionFigure figure={q.figure} />
+                    </div>
+                  )}
+                  <div>
+                    <MathText text={q.promptEn} />
+                  </div>
+                  {q.choices.length > 0 && (
+                    <ol className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+                      {q.choices.map((choice, i) => (
+                        <li key={i}>
+                          <span className="font-bold">{String.fromCharCode(65 + i)})</span> <MathText text={choice} />
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap gap-6 text-xs bg-[var(--bg-subtle)] border border-[var(--border-color)] rounded-[10px] px-4 py-2.5">

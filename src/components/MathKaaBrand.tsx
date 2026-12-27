@@ -31,7 +31,7 @@ export const MathKaaLogoMark: React.FC<{ size?: number; className?: string }> = 
   className = '',
 }) => (
   <img
-    src="/MathKAA-logo.svg"
+    src={`${import.meta.env.BASE_URL}MathKAA-logo.svg`}
     alt="MathKAA"
     width={size}
     height={size}

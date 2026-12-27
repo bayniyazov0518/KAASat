@@ -164,7 +164,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="font-mono-num text-3xl font-extrabold text-[var(--text-heading)] mt-2">
               {attempts.length}
             </div>
-            <div className="text-xs text-[var(--text-muted)] mt-1">Bluebook Adaptive</div>
+            <div className="text-xs text-[var(--text-muted)] mt-1">Digital SAT</div>
           </div>
           <div className="w-11 h-11 rounded-[12px] bg-[var(--mk-indigo-soft)] text-[var(--mk-indigo)] dark:text-indigo-400 flex items-center justify-center shrink-0">
             <TrendingUp className="w-5 h-5" />

@@ -52,7 +52,7 @@ export const MockHubView: React.FC<MockHubViewProps> = ({
         )}
       </div>
 
-      {/* MathKAA Bluebook Mode Notice */}
+      {/* Not an official SAT product */}
       <div className="mk-hero-surface border border-[var(--border-color)] rounded-[16px] p-4 md:p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-[11px] bg-[var(--mk-blue-soft)] text-[var(--mk-blue)] dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -67,7 +67,7 @@ export const MockHubView: React.FC<MockHubViewProps> = ({
           <span>·</span>
           <span>Module 2 (Adaptive)</span>
           <span>·</span>
-          <span>Desmos + Reference Sheet</span>
+          <span>{t.practice.toggleDesmos}</span>
         </div>
       </div>
 

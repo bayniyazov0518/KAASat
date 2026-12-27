@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Calculator,
@@ -22,7 +22,8 @@ import {
   formatTimerSeconds,
   isQuestionAnswerCorrect,
 } from '../lib/scoring';
-import { MathText, QuestionDiagram } from './MathText';
+import { MathText } from './MathText';
+import { QuestionFigure } from './QuestionFigure';
 import { DesmosCalculator } from './DesmosCalculator';
 import { ReferenceSheetModal } from './ReferenceSheetModal';
 
@@ -45,10 +46,11 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
   allQuestions,
   studentName,
   lang,
-  onExit,
+  onExit: exitExam,
   onComplete,
 }) => {
   const t = TRANSLATIONS[lang].bluebook;
+  const [confirmExit, setConfirmExit] = useState(false);
 
   const module1Questions = useMemo(
     () =>
@@ -82,7 +84,10 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
   const [eliminated, setEliminated] = useState<Record<string, Record<string, boolean>>>({});
   const [eliminatorMode, setEliminatorMode] = useState(false);
 
-  const [secondsLeft, setSecondsLeft] = useState((test.durationMinutesPerModule || 35) * 60);
+  const moduleSeconds = (test.durationMinutesPerModule || 35) * 60;
+  const [deadline, setDeadline] = useState(() => Date.now() + moduleSeconds * 1000);
+  const [secondsLeft, setSecondsLeft] = useState(moduleSeconds);
+  const finished = useRef(false);
   const [timerHidden, setTimerHidden] = useState(false);
 
   const [showDirections, setShowDirections] = useState(false);
@@ -98,25 +103,20 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
 
   const currentQuestion = activeModuleQuestions[currentIndex] || activeModuleQuestions[0];
 
-  // Countdown timer during active modules
+  // The clock follows the deadline, so typing or a background tab cannot slow it down, and it
+  // keeps running on the review page.
   useEffect(() => {
-    if (stage !== 'module1' && stage !== 'module2') return;
-    const interval = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(interval);
-          if (stage === 'module1') {
-            handleFinishModule1();
-          } else {
-            handleFinishExam();
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    if (stage === 'routing') return;
+    const tick = () => setSecondsLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    const interval = window.setInterval(tick, 500);
     return () => window.clearInterval(interval);
-  }, [stage, answers, module2Track]);
+  }, [stage === 'routing', deadline]);
+
+  useEffect(() => {
+    if (secondsLeft > 0) return;
+    if (stage === 'module1' || stage === 'review1') handleFinishModule1();
+    else if (stage === 'module2' || stage === 'review2') handleFinishExam();
+  }, [secondsLeft, stage]);
 
   const handleSelectAnswer = (questionId: string, val: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: val }));
@@ -148,12 +148,15 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
 
   const handleStartModule2 = () => {
     setCurrentIndex(0);
-    setSecondsLeft((test.durationMinutesPerModule || 35) * 60);
+    setDeadline(Date.now() + moduleSeconds * 1000);
+    setSecondsLeft(moduleSeconds);
     setEliminatorMode(false);
     setStage('module2');
   };
 
   const handleFinishExam = () => {
+    if (finished.current) return;
+    finished.current = true;
     const m2Questions = module2Track === 'hard' ? module2HardQuestions : module2EasyQuestions;
     const m1Correct = module1Questions.filter((q) =>
       isQuestionAnswerCorrect(q, answers[q.id])
@@ -229,12 +232,13 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 bg-white text-[#1E1E1E] flex flex-col select-none">
-      {/* ==================== OFFICIAL BLUEBOOK TOP HEADER ==================== */}
+      {/* ==================== TOP HEADER ==================== */}
       <header className="relative bg-[#F5F7FA] bluebook-dashed-border-b px-4 md:px-8 h-20 flex items-center justify-between shrink-0">
         {/* Left: Section & Module + Directions */}
         <div className="min-w-0 flex flex-col items-start">
           <div className="text-sm md:text-base font-bold text-[#1E1E1E] tracking-tight truncate">
-            {isModule1 ? t.sectionTitleMod1 : t.sectionTitleMod2}
+            <span className="hidden sm:inline">{isModule1 ? t.sectionTitleMod1 : t.sectionTitleMod2}</span>
+            <span className="sm:hidden">Module {isModule1 ? 1 : 2}</span>
           </div>
           <button
             type="button"
@@ -274,11 +278,12 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
           )}
         </div>
 
-        {/* Right: Bluebook Tools (Calculator, Reference, More) */}
+        {/* Right: tools (calculator, reference, more) */}
         <div className="flex items-center gap-2 md:gap-4 shrink-0">
           <button
             type="button"
             onClick={() => setShowDesmos((v) => !v)}
+            aria-label={t.calculator}
             className={`flex flex-col items-center justify-center px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               showDesmos
                 ? 'bg-[#2B59C3] text-white'
@@ -292,6 +297,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
           <button
             type="button"
             onClick={() => setShowReference(true)}
+            aria-label={t.reference}
             className="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-200/70 transition-colors"
           >
             <FileSpreadsheet className="w-5 h-5 mb-0.5" />
@@ -302,6 +308,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
             <button
               type="button"
               onClick={() => setShowMoreMenu((v) => !v)}
+            aria-label={t.more}
               className="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-200/70 transition-colors"
             >
               <MoreVertical className="w-5 h-5 mb-0.5" />
@@ -314,7 +321,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
                   type="button"
                   onClick={() => {
                     setShowMoreMenu(false);
-                    onExit();
+                    setConfirmExit(true);
                   }}
                   className="w-full px-4 py-2.5 text-left text-sm text-red-700 hover:bg-red-50 flex items-center gap-2"
                 >
@@ -345,7 +352,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
         )}
       </header>
 
-      {/* ==================== MAIN BLUEBOOK EXAM BODY ==================== */}
+      {/* ==================== MAIN EXAM BODY ==================== */}
       <main className="flex-1 min-h-0 overflow-hidden bg-white">
         {stage === 'routing' ? (
           <div className="h-full flex items-center justify-center p-6 bg-[#F8FAFC]">
@@ -372,7 +379,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
             </div>
           </div>
         ) : stage === 'review1' || stage === 'review2' ? (
-          /* Bluebook "Check Your Work" Review Screen */
+          /* "Check Your Work" review Screen */
           <div className="h-full overflow-y-auto bg-[#F8FAFC] p-6 md:p-10">
             <div className="max-w-3xl mx-auto space-y-6">
               <div className="text-center space-y-2">
@@ -441,12 +448,12 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
             </div>
           </div>
         ) : (
-          /* Active Question View (with optional Bluebook Split-View Desmos) */
+          /* Active Question View (with optional split-view calculator) */
           <div className={`h-full grid grid-cols-1 ${showDesmos ? 'lg:grid-cols-12' : ''}`}>
             {showDesmos && (
               <div className="lg:col-span-6 h-full border-b lg:border-b-0 lg:border-r border-slate-300 bg-[#F8FAFC] p-3 flex flex-col min-h-[340px]">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-700">Bluebook Desmos Graphing Calculator</span>
+                  <span className="text-xs font-semibold text-slate-700">Calculator</span>
                   <button
                     type="button"
                     onClick={() => setShowDesmos(false)}
@@ -472,7 +479,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
                       : 'max-w-2xl'
                   }`}
                 >
-                  {/* Left SPR Directions Pane (Authentic Bluebook SPR layout when calculator is closed) */}
+                  {/* Left SPR Directions Pane (shown when calculator is closed) */}
                   {!showDesmos && currentQuestion.type === 'spr' && (
                     <div className="lg:col-span-5 lg:border-r lg:border-slate-200 lg:pr-8 space-y-3 select-text">
                       <h3 className="text-base font-bold text-slate-900">
@@ -494,7 +501,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
                         </div>
                         <div className="grid grid-cols-2 px-3 py-1.5 font-mono">
                           <span>-1/3</span>
-                          <span>-1/3, -.333, -0.33</span>
+                          <span>-1/3, -.3333, -0.333</span>
                         </div>
                       </div>
                     </div>
@@ -502,7 +509,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
 
                   {/* Right / Center Question Column */}
                   <div className={!showDesmos && currentQuestion.type === 'spr' ? 'lg:col-span-7' : ''}>
-                    {/* Bluebook Question Number + Mark for Review + ABC Eliminator Bar */}
+                    {/* Question number + Mark for Review + ABC Eliminator Bar */}
                     <div className="flex items-center justify-between bg-[#F1F4F8] border-b-2 border-dashed border-slate-400 px-3 py-2 mb-6">
                       <div className="flex items-center gap-3">
                         <span className="w-7 h-7 bg-[#1E1E1E] text-white font-mono-num text-sm font-bold flex items-center justify-center rounded-sm">
@@ -544,7 +551,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
 
                     {/* Question Stem & Optional SVG Diagram */}
                     <div className="select-text text-[16px] text-[#1E1E1E] leading-relaxed mb-6">
-                      <QuestionDiagram diagram={currentQuestion.svgDiagram} />
+                      {currentQuestion.figure && <QuestionFigure figure={currentQuestion.figure} />}
                       <MathText text={currentQuestion.promptEn} />
                     </div>
 
@@ -609,7 +616,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
                           value={answers[currentQuestion.id] || ''}
                           onChange={(e) => {
                             const raw = e.target.value;
-                            if (raw.length <= 7 && /^[0-9./\-]*$/.test(raw)) {
+                            if (/^(-[0-9./]{0,5}|[0-9./]{0,5})$/.test(raw)) {
                               handleSelectAnswer(currentQuestion.id, raw);
                             }
                           }}
@@ -632,11 +639,11 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
         )}
       </main>
 
-      {/* ==================== OFFICIAL BLUEBOOK BOTTOM FOOTER ==================== */}
+      {/* ==================== BOTTOM FOOTER ==================== */}
       {stage !== 'routing' && (
         <footer className="relative bg-[#F5F7FA] bluebook-dashed-border-t px-4 md:px-8 h-16 flex items-center justify-between shrink-0">
           {/* Left: Student Name */}
-          <div className="text-sm font-bold text-[#1E1E1E] truncate max-w-[160px] sm:max-w-xs">
+          <div className="text-sm font-bold text-[#1E1E1E] truncate hidden sm:block sm:max-w-xs">
             {studentName}
           </div>
 
@@ -657,7 +664,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
               </button>
 
               {showNavigator && (
-                <div className="absolute bottom-14 left-1/2 -translate-x-1/2 w-[340px] sm:w-[440px] bg-white border border-slate-300 rounded-xl shadow-2xl p-5 z-40">
+                <div className="fixed sm:absolute inset-x-3 bottom-[72px] sm:inset-x-auto sm:bottom-14 sm:left-1/2 sm:-translate-x-1/2 sm:w-[440px] bg-white border border-slate-300 rounded-xl shadow-2xl p-5 z-40">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                     <span className="text-sm font-bold text-slate-900">
                       {isModule1 ? t.sectionTitleMod1 : t.sectionTitleMod2}
@@ -731,7 +738,7 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
             </div>
           )}
 
-          {/* Right: Back / Next Bluebook Controls */}
+          {/* Right: Back / Next */}
           <div className="flex items-center gap-2.5">
             {(currentIndex > 0 || stage === 'review1' || stage === 'review2') && (
               <button
@@ -762,6 +769,22 @@ export const BluebookExamShell: React.FC<BluebookExamShellProps> = ({
         onClose={() => setShowReference(false)}
         lang={lang}
       />
+
+      {confirmExit && (
+        <div className="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="exit-exam" className="w-full max-w-sm bg-white rounded-2xl p-5 space-y-4 shadow-2xl">
+            <p id="exit-exam" className="text-sm font-semibold text-slate-900">{t.exitConfirm}</p>
+            <div className="flex justify-end gap-2">
+              <button type="button" autoFocus onClick={() => setConfirmExit(false)} className="px-4 min-h-11 text-sm font-semibold rounded-full border border-slate-300 hover:bg-slate-50">
+                {t.back}
+              </button>
+              <button type="button" onClick={exitExam} className="px-4 min-h-11 text-sm font-semibold rounded-full bg-[#1D4ED8] text-white hover:bg-[#1E40AF]">
+                {t.exitExam}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

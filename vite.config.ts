@@ -4,9 +4,23 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+// The MathKAA build has no accounts, cloud storage or admin panel, so these modules are swapped.
+const platformModules = {
+  name: 'mathkaa-platform-modules',
+  enforce: 'pre' as const,
+  resolveId(source: string) {
+    const name = /^\.\/(?:lib|views)\/(firebase|firestoreRepo|AdminView)$/.exec(source)?.[1];
+    if (!name) return null;
+    return path.resolve(__dirname, 'src/platform', `${name}.${name === 'AdminView' ? 'tsx' : 'ts'}`);
+  },
+};
+
+export default defineConfig(({mode}) => {
+  const platform = mode === 'mathkaa';
   return {
+    base: platform ? './' : '/',
     plugins: [
+      ...(platform ? [platformModules] : []),
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like

@@ -3,6 +3,8 @@ import { Bot, Send, X, Loader2 } from 'lucide-react';
 import { LangCode, SatQuestion } from '../types/sat';
 import { TRANSLATIONS } from '../lib/i18n';
 import { MathText } from './MathText';
+import { IS_PLATFORM } from '../lib/platform';
+import { askPlatformTutor } from '../lib/platformTutor';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -41,6 +43,11 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
       setErrorMsg(null);
       setLoading(true);
       try {
+        if (IS_PLATFORM) {
+          const text = await askPlatformTutor(question!, lang, t);
+          if (!cancelled) setMessages([{ role: 'assistant', text }]);
+          return;
+        }
         const res = await fetch('/api/tutor/explain', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -180,6 +187,9 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
           )}
         </div>
 
+        {IS_PLATFORM ? (
+          <p className="px-5 py-3 border-t border-[var(--border-color)] text-xs text-[var(--text-muted)]">{t.check}</p>
+        ) : (
         <form
           onSubmit={handleSend}
           className="p-4 border-t border-[var(--border-color)] bg-[var(--bg-surface)] flex items-center gap-2"
@@ -201,6 +211,7 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
             <span>{t.send}</span>
           </button>
         </form>
+        )}
       </div>
     </div>
   );
