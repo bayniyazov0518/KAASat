@@ -14,6 +14,7 @@ export type MistakeReason = 'formula' | 'misread' | 'desmos' | 'careless' | 'con
 
 export type AppSection =
   | 'dashboard'
+  | 'plan'
   | 'mock'
   | 'practice'
   | 'desmos'

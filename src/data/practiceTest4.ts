@@ -1,4 +1,5 @@
-import { PracticeTest, SatDomain, SatQuestion } from '../types/sat';
+import { PracticeTest, SatQuestion } from '../types/sat';
+import { ADV, ALG, buildQuestions, GEO, PSD, r, Row } from './questionRows';
 
 /** Full-length test: 22 questions in each module, written for KAASat. */
 export const PRACTICE_TEST_4: PracticeTest = {
@@ -16,49 +17,6 @@ export const PRACTICE_TEST_4: PracticeTest = {
   createdBy: 'system',
   source: 'seed',
 };
-
-const r = String.raw;
-const ALG: SatDomain = 'algebra';
-const ADV: SatDomain = 'advanced_math';
-const PSD: SatDomain = 'problem_solving';
-const GEO: SatDomain = 'geometry_trig';
-
-/** [domain, subtopic, difficulty, prompt, choices, answers, [kaa, uz, ru], calculator tip, calculator rows] */
-type Row = [
-  SatDomain,
-  string,
-  SatQuestion['difficulty'],
-  string,
-  string[],
-  string[],
-  [string, string, string],
-  string,
-  string[],
-];
-
-const build = (module: SatQuestion['module'], prefix: string, rows: Row[]): SatQuestion[] =>
-  rows.map(([domain, subtopic, difficulty, promptEn, choices, correctAnswers, [kaa, uz, ru], tip, rowsLatex], i) => ({
-    id: `t4_${prefix}_q${i + 1}`,
-    testId: PRACTICE_TEST_4.id,
-    module,
-    questionNumber: i + 1,
-    domain,
-    subtopic,
-    difficulty,
-    type: choices.length ? 'mcq' : 'spr',
-    promptEn,
-    choices,
-    correctAnswers,
-    explanationKaa: kaa,
-    explanationUz: uz,
-    explanationRu: ru,
-    desmosTipKaa: tip,
-    desmosTipUz: tip,
-    desmosTipRu: tip,
-    desmosPresetLatex: rowsLatex,
-    published: true,
-    createdBy: 'system',
-  }));
 
 const MODULE_1: Row[] = [
   [ALG, 'Linear functions in context', 'easy',
@@ -444,7 +402,7 @@ const MODULE_2_HARD: Row[] = [
 ];
 
 export const PRACTICE_TEST_4_QUESTIONS: SatQuestion[] = [
-  ...build('module1', 'm1', MODULE_1),
-  ...build('module2_easy', 'm2e', MODULE_2_EASY),
-  ...build('module2_hard', 'm2h', MODULE_2_HARD),
+  ...buildQuestions(PRACTICE_TEST_4.id, 'module1', 't4_m1', MODULE_1),
+  ...buildQuestions(PRACTICE_TEST_4.id, 'module2_easy', 't4_m2e', MODULE_2_EASY),
+  ...buildQuestions(PRACTICE_TEST_4.id, 'module2_hard', 't4_m2h', MODULE_2_HARD),
 ];
