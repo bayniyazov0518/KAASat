@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {questionExport} from './src/platform/questionExport';
 
 // The MathKAA build has no accounts, cloud storage or admin panel, so these modules are swapped.
 const platformModules = {
@@ -15,12 +16,21 @@ const platformModules = {
   },
 };
 
+// The question bank as a data file, so that MathKAA can give these questions as tasks in KAAKlass.
+const questionFile = {
+  name: 'mathkaa-question-file',
+  apply: 'build' as const,
+  generateBundle(this: {emitFile: (file: {type: 'asset'; fileName: string; source: string}) => void}) {
+    this.emitFile({type: 'asset', fileName: 'questions.json', source: JSON.stringify(questionExport())});
+  },
+};
+
 export default defineConfig(({mode}) => {
   const platform = mode === 'mathkaa';
   return {
     base: platform ? './' : '/',
     plugins: [
-      ...(platform ? [platformModules] : []),
+      ...(platform ? [platformModules, questionFile] : []),
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
