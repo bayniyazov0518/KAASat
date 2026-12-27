@@ -26,6 +26,9 @@ interface PracticeViewProps {
   onAddQuestionAdmin?: () => void;
   initialQuestionIds?: string[] | null;
   onClearDrillFilter?: () => void;
+  /** A day of the study plan: its own heading, no filters, a way back. */
+  planDrill?: { title: string; onBack: () => void } | null;
+  onChecked?: (question: SatQuestion, correct: boolean) => void;
   onSaveError: (question: SatQuestion, userAnswer: string) => Promise<void>;
   onAskTutor: (question: SatQuestion, userAnswer?: string) => void;
   onOpenReference: () => void;
@@ -40,6 +43,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   onAddQuestionAdmin,
   initialQuestionIds,
   onClearDrillFilter,
+  planDrill,
+  onChecked,
   onSaveError,
   onAskTutor,
   onOpenReference,
@@ -90,6 +95,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     if (!currentQ || !selectedAnswer.trim()) return;
     setChecked(true);
     const correct = isQuestionAnswerCorrect(currentQ, selectedAnswer);
+    onChecked?.(currentQ, correct);
     if (!correct) {
       await onSaveError(currentQ, selectedAnswer);
       setSavedIds((prev) => ({ ...prev, [currentQ.id]: true }));
@@ -163,21 +169,22 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       {initialQuestionIds && initialQuestionIds.length > 0 && (
         <div className="flex items-center justify-between bg-[var(--mk-amber-soft)] border border-amber-300/60 dark:border-amber-500/35 rounded-[14px] px-4 py-3 text-sm text-[var(--text-heading)]">
           <span className="font-semibold">
-            {t.errors.drillMistakes} · {filteredQuestions.length}
+            {planDrill?.title ?? t.errors.drillMistakes} · {filteredQuestions.length}
           </span>
-          {onClearDrillFilter && (
+          {(planDrill || onClearDrillFilter) && (
             <button
               type="button"
-              onClick={onClearDrillFilter}
+              onClick={planDrill?.onBack ?? onClearDrillFilter}
               className="text-xs font-bold text-[var(--mk-amber-ink)] dark:text-amber-300 underline"
             >
-              {t.practice.resetFilters}
+              {planDrill ? t.plan.backToPlan : t.practice.resetFilters}
             </button>
           )}
         </div>
       )}
 
       {/* Filter Bar */}
+      {!planDrill && (
       <div className="mk-card rounded-[16px] p-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -236,6 +243,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <option value="spr">{t.practice.spr}</option>
         </select>
       </div>
+      )}
 
       {/* Content Grid */}
       {!currentQ ? (
@@ -420,6 +428,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       className="px-4 py-2 text-sm font-bold rounded-[10px] mk-btn-primary"
                     >
                       {t.practice.nextQuestion}
+                    </button>
+                  )}
+                  {planDrill && safeIdx === filteredQuestions.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={planDrill.onBack}
+                      className="px-4 py-2 text-sm font-bold rounded-[10px] mk-btn-primary"
+                    >
+                      {t.plan.backToPlan}
                     </button>
                   )}
                 </div>

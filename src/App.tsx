@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BookMarked,
   BookOpen,
+  CalendarCheck,
   Calculator,
   ClipboardCheck,
   ExternalLink,
@@ -22,6 +23,7 @@ import {
 import { signInWithGoogle, signOutUser, watchUser } from './lib/firebase';
 import { initialLang, initialTheme, IS_PLATFORM, listenToShell, savePreference, Theme } from './lib/platform';
 import { loadProgress, saveProgress } from './lib/localProgress';
+import { EMPTY_PLAN, finishDiagnostic, loadPlan, recordPlanAnswer, savePlan } from './lib/studyPlan';
 import {
   checkIsAdmin,
   deleteErrorLogEntryCloud,
@@ -48,9 +50,11 @@ import {
 } from './types/sat';
 import { getTermTranslation, TRANSLATIONS } from './lib/i18n';
 import { SEED_PRACTICE_TESTS, SEED_QUESTIONS } from './data/seedQuestions';
+import { DIAGNOSTIC_ID } from './data/diagnostic';
 import { SEED_GLOSSARY_TERMS } from './data/seedGlossary';
 import { DESMOS_HACKS } from './data/desmosHacks';
 import { DashboardView } from './views/DashboardView';
+import { PlanView } from './views/PlanView';
 import { MockHubView } from './views/MockHubView';
 import { PracticeView } from './views/PracticeView';
 import { DesmosStudioView } from './views/DesmosStudioView';
@@ -122,6 +126,9 @@ export default function App() {
     questions: SatQuestion[];
   } | null>(null);
   const [practiceDrillIds, setPracticeDrillIds] = useState<string[] | null>(null);
+  const [planDay, setPlanDay] = useState<{ week: number; day: number } | null>(null);
+  const [plan, setPlan] = useState(() => loadPlan(SEED_QUESTIONS));
+  const loadedPlan = useRef(plan);
   const [glossaryInitialQuery, setGlossaryInitialQuery] = useState('');
   const [desmosInitialHackId, setDesmosInitialHackId] = useState<string | null>(null);
   const [adminTab, setAdminTab] = useState<'question' | 'glossary' | 'tests'>('question');
@@ -158,6 +165,10 @@ export default function App() {
     if (user || (attempts === savedAttempts && errorLogs === savedErrors)) return;
     saveProgress({ attempts, errors: errorLogs });
   }, [user, attempts, errorLogs]);
+
+  useEffect(() => {
+    if (plan !== loadedPlan.current) savePlan(plan);
+  }, [plan]);
 
   // Ctrl+K shortcut for global search + click outside handler
   useEffect(() => {
@@ -197,6 +208,12 @@ export default function App() {
   const allGlossaryTerms = useMemo(
     () => mergeById(SEED_GLOSSARY_TERMS, cloudTerms),
     [cloudTerms]
+  );
+
+  // The diagnostic questions stay out of free practice, or they would measure nothing.
+  const practiceQuestions = useMemo(
+    () => (practiceDrillIds ? allQuestions : allQuestions.filter((q) => q.testId !== DIAGNOSTIC_ID)),
+    [allQuestions, practiceDrillIds]
   );
 
   const refreshCloudCatalog = useCallback(async () => {
@@ -383,11 +400,26 @@ export default function App() {
     }
   };
 
+  const handleOpenPlanDay = (week: number, day: number) => {
+    const ids = plan.weeks[week][day];
+    const left = ids.filter((id) => !Object.hasOwn(plan.done, id));
+    setPracticeDrillIds(left.length ? left : ids);
+    setPlanDay({ week, day });
+    setSection('practice');
+  };
+
+  const handleBackToPlan = () => {
+    setPracticeDrillIds(null);
+    setPlanDay(null);
+    setSection('plan');
+  };
+
   // Global Quick Search Results
   const searchResults = useMemo(() => {
     const q = globalSearch.trim().toLowerCase();
     if (!q) return null;
     const matchedQuestions = allQuestions
+      .filter((item) => item.testId !== DIAGNOSTIC_ID)
       .filter((item) => `${item.subtopic} ${item.promptEn} ${item.domain}`.toLowerCase().includes(q))
       .slice(0, 4);
     const matchedTerms = allGlossaryTerms
@@ -419,6 +451,9 @@ export default function App() {
 
   const activeErrorCount = errorLogs.filter((e) => !e.mastered).length;
 
+  // A day of the plan opens in the practice view but belongs to the plan.
+  const navSection = planDay ? 'plan' : section;
+
   type NavItem = {
     id: AppSection;
     label: string;
@@ -433,6 +468,12 @@ export default function App() {
       label: t.nav.dashboard,
       sub: t.shell.navSubs.dashboard,
       icon: LayoutDashboard,
+    },
+    {
+      id: 'plan',
+      label: t.nav.plan,
+      sub: t.shell.navSubs.plan,
+      icon: CalendarCheck,
     },
     {
       id: 'mock',
@@ -483,7 +524,8 @@ export default function App() {
   const handleSelectNav = (id: AppSection) => {
     setSection(id);
     setViewingReport(null);
-    if (id !== 'practice') setPracticeDrillIds(null);
+    setPlanDay(null);
+    if (id !== 'practice' || planDay) setPracticeDrillIds(null);
     if (id !== 'glossary') setGlossaryInitialQuery('');
     if (id !== 'desmos') setDesmosInitialHackId(null);
     setMobileNavOpen(false);
@@ -491,7 +533,7 @@ export default function App() {
 
   const renderSidebarNavButton = (item: NavItem, compact: boolean) => {
     const Icon = item.icon;
-    const active = section === item.id;
+    const active = navSection === item.id;
     return (
       <button
         key={item.id}
@@ -730,10 +772,10 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  aria-current={section === item.id ? 'page' : undefined}
+                  aria-current={navSection === item.id ? 'page' : undefined}
                   onClick={() => handleSelectNav(item.id)}
                   className={`inline-flex items-center gap-1.5 shrink-0 px-3 min-h-11 rounded-[11px] text-[13px] font-semibold whitespace-nowrap transition-colors ${
-                    section === item.id
+                    navSection === item.id
                       ? 'mk-nav-active'
                       : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-heading)]'
                   }`}
@@ -778,7 +820,7 @@ export default function App() {
               </button>
               <span className="text-[var(--border-strong)]">/</span>
               <span className="font-semibold text-[var(--text-secondary)] truncate max-w-[140px] sm:max-w-none">
-                {t.nav[section]}
+                {t.nav[navSection]}
               </span>
             </div>
           </div>
@@ -863,6 +905,7 @@ export default function App() {
                             key={q.id}
                             type="button"
                             onClick={() => {
+                              setPlanDay(null);
                               setPracticeDrillIds([q.id]);
                               setSection('practice');
                               setGlobalSearch('');
@@ -983,11 +1026,31 @@ export default function App() {
               lang={lang}
               theme={theme}
               targetScore={targetScore}
+              plan={plan}
               attempts={attempts}
               errors={errorLogs}
               glossaryTerms={allGlossaryTerms}
               onNavigate={handleSelectNav}
               onViewAttempt={handleViewAttempt}
+            />
+          )}
+
+          {section === 'plan' && (
+            <PlanView
+              plan={plan}
+              questions={allQuestions}
+              lang={lang}
+              onAnswerDiagnostic={(id, answer) =>
+                setPlan((prev) => ({ ...prev, answers: { ...prev.answers, [id]: answer } }))
+              }
+              onFinishDiagnostic={(answers) => setPlan(finishDiagnostic(answers, SEED_QUESTIONS))}
+              onRestart={() => setPlan(EMPTY_PLAN)}
+              onOpenDay={handleOpenPlanDay}
+              onReviewDiagnostic={(ids) => {
+                setPracticeDrillIds(ids);
+                setSection('practice');
+              }}
+              onStartTest={(testId) => setActiveExamTest(allTests.find((test) => test.id === testId) ?? null)}
             />
           )}
 
@@ -1016,12 +1079,22 @@ export default function App() {
 
           {section === 'practice' && (
             <PracticeView
-              questions={allQuestions}
+              key={practiceDrillIds?.join() ?? 'all'}
+              questions={practiceQuestions}
               lang={lang}
               isAdmin={isAdmin}
               onAddQuestionAdmin={() => handleOpenAdminTab('question')}
               initialQuestionIds={practiceDrillIds}
               onClearDrillFilter={() => setPracticeDrillIds(null)}
+              planDrill={
+                planDay && {
+                  title: `${t.plan.week(planDay.week + 1)}, ${t.plan.day(planDay.day + 1)}`,
+                  onBack: handleBackToPlan,
+                }
+              }
+              onChecked={(question, correct) => {
+                if (planDay) setPlan((prev) => recordPlanAnswer(prev, question.id, correct, SEED_QUESTIONS));
+              }}
               onSaveError={handleSaveError}
               onAskTutor={(q, userAns) => setTutorTarget({ question: q, userAnswer: userAns })}
               onOpenReference={() => setReferenceOpen(true)}

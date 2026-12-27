@@ -16,6 +16,7 @@ export interface TranslationDict {
     themeLight: string;
     navSubs: {
       dashboard: string;
+      plan: string;
       mock: string;
       practice: string;
       desmos: string;
@@ -26,6 +27,7 @@ export interface TranslationDict {
   };
   nav: {
     dashboard: string;
+    plan: string;
     mock: string;
     practice: string;
     desmos: string;
@@ -131,6 +133,39 @@ export interface TranslationDict {
     sprRules: string[];
     answerPreview: string;
     sprPlaceholder: string;
+  };
+  plan: {
+    title: string;
+    subtitle: string;
+    introSteps: string[];
+    start: string;
+    resume: string;
+    next: string;
+    finish: string;
+    dontKnow: string;
+    resultTitle: string;
+    focus: string;
+    allRight: string;
+    allEqual: string;
+    estimateNote: string;
+    reviewMissed: string;
+    week: (n: number) => string;
+    day: (n: number) => string;
+    weekLocked: string;
+    correctOf: (right: number, total: number) => string;
+    open: string;
+    repeat: string;
+    finalTitle: string;
+    finalBody: string;
+    finalStart: string;
+    restart: string;
+    restartWarning: string;
+    restartConfirm: string;
+    cancel: string;
+    backToPlan: string;
+    cardNew: string;
+    cardNext: string;
+    cardDone: string;
   };
   practice: {
     title: string;
@@ -256,6 +291,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       themeLight: 'Jarıq rejim',
       navSubs: {
         dashboard: 'Statistika hám maqset',
+        plan: 'Diagnostika hám 4 hápte',
         mock: '2 modul · 200–800 ball',
         practice: '4 SAT baǵdarı · 170+ soraw',
         desmos: 'Desmos ushın 6 usıl',
@@ -266,6 +302,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     },
     nav: {
       dashboard: 'Bas bet',
+      plan: 'Jeke joba',
       mock: 'Mock test',
       practice: 'Tayarlanıw',
       desmos: 'Grafik kalkulyator',
@@ -388,6 +425,43 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       ],
       answerPreview: 'Answer Preview:',
       sprPlaceholder: 'Enter answer (e.g. 7/2 or 3.5)',
+    },
+    plan: {
+      title: 'Jeke tayarlıq jobası',
+      subtitle: 'Qısqa diagnostika qaysı baǵdarda kóbirek shınıǵıw kerek ekenin kórsetedi. Joba sol boyınsha dúziledi.',
+      introSteps: [
+        'Diagnostika: 16 soraw, 4 baǵdardıń hár birinen 4 soraw. Waqıt sheklenbegen, shama menen 25 minut ketedi.',
+        'Bilmegen sorawda «Bilmeymen» degendi basıń. Tosınnan tabılǵan juwap jobanı nadurıs dúzedi.',
+        'Keyin 4 háptelik joba ashıladı: háptesine 4 kún, kúnine 4 soraw. Qáte kóp baǵdardan soraw kóbirek beriledi.',
+      ],
+      start: 'Diagnostikanı baslaw',
+      resume: 'Diagnostikanı dawam etiw',
+      next: 'Keyingi soraw',
+      finish: 'Juwmaqlaw hám joba dúziw',
+      dontKnow: 'Bilmeymen',
+      resultTitle: 'Diagnostika nátiyjesi',
+      focus: 'Kóbirek shınıǵıw kerek baǵdar:',
+      allRight: 'Barlıq juwap durıs. Joba qıyın sorawlardan baslanadı.',
+      allEqual: 'Tórt baǵdardıń nátiyjesi birdey, sonlıqtan sorawlar teń bólinedi.',
+      estimateNote: 'Hár baǵdardan tek 4 soraw berilgen, sonlıqtan bul shama menen alınǵan nátiyje. Joba hár hápteden keyin juwaplarıńızǵa qaray dúzetiledi.',
+      reviewMissed: 'Qátelerdi qayta sheshiw',
+      week: (n) => `${n}-hápte`,
+      day: (n) => `${n}-kún`,
+      weekLocked: 'aldıńǵı hápte tamamlanǵanda ashıladı',
+      correctOf: (right, total) => `${total} sorawdan ${right} durıs`,
+      open: 'Baslaw',
+      repeat: 'Qaytalaw',
+      finalTitle: 'Juwmaqlawshı test',
+      finalBody: '4 hápteden keyin tolıq kólemli 4-testti tapsırıń. Onıń sorawları jobaǵa kirgizilmegen.',
+      finalStart: '4-testti baslaw',
+      restart: 'Diagnostikanı qaytadan tapsırıw',
+      restartWarning: 'Házirgi joba hám onıń nátiyjeleri óshiriledi.',
+      restartConfirm: 'Óshirip, qaytadan baslaw',
+      cancel: 'Biykar etiw',
+      backToPlan: 'Jobaǵa qaytıw',
+      cardNew: 'Qısqa diagnostikadan ótiń, sizge 4 háptelik joba dúziledi.',
+      cardNext: 'Keyingi shınıǵıw:',
+      cardDone: '4 hápte tamamlandı. Endi 4-testti tapsırıń.',
     },
     practice: {
       title: 'SAT Math Tayarlanıw Bazası',
@@ -523,6 +597,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       themeLight: 'Kunduzgi rejim',
       navSubs: {
         dashboard: 'Statistika va maqsad',
+        plan: 'Diagnostika va 4 hafta',
         mock: '2 modul · 200–800 ball',
         practice: '4 SAT yoʻnalish · 170+ savol',
         desmos: 'Desmos uchun 6 usul',
@@ -533,6 +608,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     },
     nav: {
       dashboard: 'Bosh sahifa',
+      plan: 'Shaxsiy reja',
       mock: 'Mock test',
       practice: 'Tayyorlanish',
       desmos: 'Grafik kalkulyator',
@@ -655,6 +731,43 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       ],
       answerPreview: 'Answer Preview:',
       sprPlaceholder: 'Javob kiriting (masalan: 7/2 yoki 3.5)',
+    },
+    plan: {
+      title: 'Shaxsiy tayyorgarlik rejasi',
+      subtitle: 'Qisqa diagnostika qaysi yoʻnalishda koʻproq mashq kerakligini koʻrsatadi. Reja shunga qarab tuziladi.',
+      introSteps: [
+        'Diagnostika: 16 savol, 4 yoʻnalishning har biridan 4 tadan. Vaqt cheklanmagan, taxminan 25 daqiqa ketadi.',
+        'Bilmagan savolda «Bilmayman» ni bosing. Tasodifan topilgan javob rejani notoʻgʻri tuzadi.',
+        'Keyin 4 haftalik reja ochiladi: haftasiga 4 kun, kuniga 4 savol. Xato koʻp yoʻnalishdan savol koʻproq beriladi.',
+      ],
+      start: 'Diagnostikani boshlash',
+      resume: 'Diagnostikani davom ettirish',
+      next: 'Keyingi savol',
+      finish: 'Yakunlash va reja tuzish',
+      dontKnow: 'Bilmayman',
+      resultTitle: 'Diagnostika natijasi',
+      focus: 'Koʻproq mashq kerak boʻlgan yoʻnalish:',
+      allRight: 'Barcha javoblar toʻgʻri. Reja qiyin savollardan boshlanadi.',
+      allEqual: 'Toʻrt yoʻnalishning natijasi bir xil, shuning uchun savollar teng boʻlinadi.',
+      estimateNote: 'Har yoʻnalishdan faqat 4 ta savol berilgan, shuning uchun bu taxminiy natija. Reja har haftadan keyin javoblaringizga qarab toʻgʻrilanadi.',
+      reviewMissed: 'Xatolarni qayta yechish',
+      week: (n) => `${n}-hafta`,
+      day: (n) => `${n}-kun`,
+      weekLocked: 'oldingi hafta tugaganda ochiladi',
+      correctOf: (right, total) => `${total} savoldan ${right} toʻgʻri`,
+      open: 'Boshlash',
+      repeat: 'Takrorlash',
+      finalTitle: 'Yakuniy test',
+      finalBody: '4 haftadan keyin toʻliq hajmli 4-testni topshiring. Uning savollari rejaga kiritilmagan.',
+      finalStart: '4-testni boshlash',
+      restart: 'Diagnostikani qayta topshirish',
+      restartWarning: 'Hozirgi reja va uning natijalari oʻchiriladi.',
+      restartConfirm: 'Oʻchirib, qaytadan boshlash',
+      cancel: 'Bekor qilish',
+      backToPlan: 'Rejaga qaytish',
+      cardNew: 'Qisqa diagnostikadan oʻting, sizga 4 haftalik reja tuziladi.',
+      cardNext: 'Keyingi mashq:',
+      cardDone: '4 hafta tugadi. Endi 4-testni topshiring.',
     },
     practice: {
       title: 'SAT Math Tayyorlanish Bazasi',
@@ -790,6 +903,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       themeLight: 'Светлая тема',
       navSubs: {
         dashboard: 'Статистика и цель',
+        plan: 'Диагностика и 4 недели',
         mock: '2 модуля · 200–800 баллов',
         practice: '4 раздела SAT · 170+ задач',
         desmos: '6 приёмов для Desmos',
@@ -800,6 +914,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     },
     nav: {
       dashboard: 'Главная',
+      plan: 'Личный план',
       mock: 'Mock test',
       practice: 'Практика',
       desmos: 'Графический калькулятор',
@@ -922,6 +1037,43 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       ],
       answerPreview: 'Answer Preview:',
       sprPlaceholder: 'Введите ответ (напр. 7/2 или 3.5)',
+    },
+    plan: {
+      title: 'Личный план подготовки',
+      subtitle: 'Короткая диагностика покажет, в каком разделе нужно больше практики. По ней составляется план.',
+      introSteps: [
+        'Диагностика: 16 вопросов, по 4 из каждого раздела. Время не ограничено, обычно хватает около 25 минут.',
+        'Если не знаете ответа, нажмите «Не знаю». Угаданный ответ исказит план.',
+        'Затем откроется план на 4 недели: 4 дня в неделю, по 4 вопроса в день. Чем больше ошибок в разделе, тем больше из него вопросов.',
+      ],
+      start: 'Начать диагностику',
+      resume: 'Продолжить диагностику',
+      next: 'Следующий вопрос',
+      finish: 'Завершить и составить план',
+      dontKnow: 'Не знаю',
+      resultTitle: 'Результат диагностики',
+      focus: 'Больше практики нужно в разделе:',
+      allRight: 'Все ответы верны. План начнётся со сложных вопросов.',
+      allEqual: 'Результат во всех четырёх разделах одинаковый, поэтому вопросы распределены поровну.',
+      estimateNote: 'В каждом разделе было всего 4 вопроса, поэтому это примерная оценка. После каждой недели план уточняется по вашим ответам.',
+      reviewMissed: 'Решить ошибки ещё раз',
+      week: (n) => `Неделя ${n}`,
+      day: (n) => `День ${n}`,
+      weekLocked: 'откроется после предыдущей недели',
+      correctOf: (right, total) => `верно ${right} из ${total}`,
+      open: 'Начать',
+      repeat: 'Повторить',
+      finalTitle: 'Итоговый тест',
+      finalBody: 'После 4 недель пройдите полноразмерный тест 4. Его вопросов в плане нет.',
+      finalStart: 'Начать тест 4',
+      restart: 'Пройти диагностику заново',
+      restartWarning: 'Текущий план и его результаты будут удалены.',
+      restartConfirm: 'Удалить и начать заново',
+      cancel: 'Отмена',
+      backToPlan: 'Вернуться к плану',
+      cardNew: 'Пройдите короткую диагностику и получите план на 4 недели.',
+      cardNext: 'Следующее занятие:',
+      cardDone: '4 недели пройдены. Теперь пройдите тест 4.',
     },
     practice: {
       title: 'База заданий SAT Math',

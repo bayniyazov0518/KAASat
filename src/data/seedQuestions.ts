@@ -1,4 +1,5 @@
 import { PracticeTest, SatQuestion } from '../types/sat';
+import { DIAGNOSTIC_QUESTIONS } from './diagnostic';
 import { PRACTICE_TEST_4, PRACTICE_TEST_4_QUESTIONS } from './practiceTest4';
 
 export const SEED_PRACTICE_TESTS: PracticeTest[] = [
@@ -2846,4 +2847,5 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     createdBy: 'system',
   },
   ...PRACTICE_TEST_4_QUESTIONS,
+  ...DIAGNOSTIC_QUESTIONS,
 ];

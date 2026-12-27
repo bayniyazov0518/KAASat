@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   ArrowRight,
+  CalendarCheck,
   BookOpen,
   Calculator,
   ClipboardCheck,
@@ -28,12 +29,14 @@ import {
   SatDomain,
 } from '../types/sat';
 import { TRANSLATIONS } from '../lib/i18n';
+import { nextDay, StudyPlan } from '../lib/studyPlan';
 import { KaaSatWordmark } from '../components/MathKaaBrand';
 
 interface DashboardViewProps {
   lang: LangCode;
   theme: 'light' | 'dark';
   targetScore: number;
+  plan: StudyPlan;
   attempts: MockAttempt[];
   errors: ErrorLogEntry[];
   glossaryTerms: GlossaryTerm[];
@@ -47,6 +50,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   lang,
   theme,
   targetScore,
+  plan,
   attempts,
   errors,
   glossaryTerms,
@@ -56,6 +60,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const t = TRANSLATIONS[lang];
   const latestScore = attempts[0]?.scaledScore ?? null;
   const activeErrorsCount = errors.filter((e) => !e.mastered).length;
+  const planNext = nextDay(plan);
   const isDark = theme === 'dark';
 
   const domainStats = useMemo(() => {
@@ -136,6 +141,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </section>
+
+      <button
+        type="button"
+        onClick={() => onNavigate('plan')}
+        className="w-full mk-card rounded-[16px] p-5 flex items-center gap-4 text-left hover:border-[var(--mk-blue)] transition-colors"
+      >
+        <span className="w-11 h-11 rounded-[12px] bg-[var(--mk-blue-soft)] text-[var(--mk-blue)] dark:text-blue-400 flex items-center justify-center shrink-0">
+          <CalendarCheck className="w-5 h-5" />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[15px] font-bold text-[var(--text-heading)]">{t.plan.title}</span>
+          <span className="block text-sm text-[var(--text-secondary)] mt-0.5">
+            {plan.weeks.length === 0
+              ? t.plan.cardNew
+              : planNext
+                ? `${t.plan.cardNext} ${t.plan.week(planNext.week + 1)}, ${t.plan.day(planNext.day + 1)}`
+                : t.plan.cardDone}
+          </span>
+        </span>
+        <ArrowRight className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
+      </button>
 
       {/* MathKAA 4-Column Stats Grid (`mk-stats-grid`) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
