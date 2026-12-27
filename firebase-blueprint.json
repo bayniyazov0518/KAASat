@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student or teacher profile with language preference and SAT target score.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "preferredLang": { "type": "string", "enum": ["kaa", "uz", "ru"] },
+        "targetScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredLang", "targetScore", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "RBAC marker document granting teacher/admin write privileges to shared SAT banks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "PracticeTest": {
+      "title": "PracticeTest",
+      "description": "Authentic Digital SAT Math practice exam definition with adaptive Module 1 and Module 2 tracks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "order": { "type": "integer" },
+        "descriptionKaa": { "type": "string", "maxLength": 600 },
+        "descriptionUz": { "type": "string", "maxLength": 600 },
+        "descriptionRu": { "type": "string", "maxLength": 600 },
+        "durationMinutesPerModule": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "order", "descriptionKaa", "descriptionUz", "descriptionRu", "durationMinutesPerModule", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SatQuestion": {
+      "title": "SatQuestion",
+      "description": "Digital SAT Math question (MCQ or Student-Produced Response) with KaTeX prompt, multilingual explanations, and Desmos strategy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "module": { "type": "string", "enum": ["module1", "module2_easy", "module2_hard", "practice"] },
+        "questionNumber": { "type": "integer" },
+        "domain": { "type": "string", "enum": ["algebra", "advanced_math", "problem_solving", "geometry_trig"] },
+        "subtopic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "type": { "type": "string", "enum": ["mcq", "spr"] },
+        "promptEn": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "choices": { "type": "array" },
+        "correctAnswers": { "type": "array" },
+        "explanationKaa": { "type": "string", "maxLength": 3000 },
+        "explanationUz": { "type": "string", "maxLength": 3000 },
+        "explanationRu": { "type": "string", "maxLength": 3000 },
+        "desmosTipKaa": { "type": "string", "maxLength": 1200 },
+        "desmosTipUz": { "type": "string", "maxLength": 1200 },
+        "desmosTipRu": { "type": "string", "maxLength": 1200 },
+        "desmosPresetLatex": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "testId", "module", "questionNumber", "domain", "subtopic", "difficulty", "type", "promptEn", "choices", "correctAnswers", "explanationKaa", "explanationUz", "explanationRu", "desmosTipKaa", "desmosTipUz", "desmosTipRu", "desmosPresetLatex", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "GlossaryTerm": {
+      "title": "GlossaryTerm",
+      "description": "Multilingual SAT Math terminology entry with Karakalpak, Uzbek, and Russian translations, definition, formula, and SAT example.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "termEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "domain": { "type": "string", "enum": ["algebra", "advanced_math", "problem_solving", "geometry_trig"] },
+        "translationKaa": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "translationUz": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "translationRu": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "definitionKaa": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "definitionUz": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "definitionRu": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "formulaLatex": { "type": "string", "maxLength": 400 },
+        "exampleEn": { "type": "string", "maxLength": 600 },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "termEn", "domain", "translationKaa", "translationUz", "translationRu", "definitionKaa", "definitionUz", "definitionRu", "formulaLatex", "exampleEn", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MockAttempt": {
+      "title": "MockAttempt",
+      "description": "Immutable completed Bluebook adaptive mock exam score report and domain breakdown.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "module1Score": { "type": "integer" },
+        "module1Total": { "type": "integer" },
+        "module2Track": { "type": "string", "enum": ["easy", "hard"] },
+        "module2Score": { "type": "integer" },
+        "module2Total": { "type": "integer" },
+        "scaledScore": { "type": "integer" },
+        "domainBreakdown": { "type": "object" },
+        "answers": { "type": "object" },
+        "status": { "type": "string", "enum": ["completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "testId", "testTitle", "module1Score", "module1Total", "module2Track", "module2Score", "module2Total", "scaledScore", "domainBreakdown", "answers", "status", "createdAt"]
+    },
+    "ErrorLogEntry": {
+      "title": "ErrorLogEntry",
+      "description": "Student mistake notebook entry tracking missed or flagged SAT Math questions and mastery status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "domain": { "type": "string", "enum": ["algebra", "advanced_math", "problem_solving", "geometry_trig"] },
+        "userAnswer": { "type": "string", "maxLength": 120 },
+        "mistakeReason": { "type": "string", "enum": ["formula", "misread", "desmos", "careless", "concept"] },
+        "note": { "type": "string", "maxLength": 1000 },
+        "mastered": { "type": "boolean" },
+        "attemptsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionId", "domain", "userAnswer", "mistakeReason", "note", "mastered", "attemptsCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and language/target-score preferences."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin/Teacher RBAC grant documents."
+    },
+    "/practiceTests/{testId}": {
+      "schema": { "$ref": "#/entities/PracticeTest" },
+      "description": "Shared Digital SAT Math mock exam definitions."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/SatQuestion" },
+      "description": "Shared Digital SAT Math question bank."
+    },
+    "/glossaryTerms/{termId}": {
+      "schema": { "$ref": "#/entities/GlossaryTerm" },
+      "description": "Shared multilingual SAT Math terminology bank."
+    },
+    "/users/{userId}/mockAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/MockAttempt" },
+      "description": "Student completed mock exam attempts."
+    },
+    "/users/{userId}/errorLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ErrorLogEntry" },
+      "description": "Student mistake notebook entries."
+    }
+  }
+}

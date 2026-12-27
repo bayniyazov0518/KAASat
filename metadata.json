@@ -1,0 +1,6 @@
+{
+  "name": "KAASat — Digital SAT Math Platform",
+  "description": "Multilingual (Karakalpak, Uzbek, Russian) Digital SAT Math preparation platform featuring authentic College Board Bluebook adaptive mock exams, integrated Desmos graphing calculator, practice question bank, terminology glossary, mistake notebook, AI tutor, and teacher admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

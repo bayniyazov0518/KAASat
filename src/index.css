@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root {
+    /* Typography — MathKAA Official Stack */
+    --font-display: 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* MathKAA Brand Accents */
+    --mk-blue: #2563eb;
+    --mk-blue-dark: #1d4ed8;
+    --mk-blue-soft: rgba(37, 99, 235, 0.11);
+    --mk-teal: #0d9488;
+    --mk-teal-dark: #0f766e;
+    --mk-teal-soft: rgba(13, 148, 136, 0.12);
+    --mk-amber: #f59e0b;
+    --mk-amber-ink: #d97706;
+    --mk-amber-soft: rgba(245, 158, 11, 0.13);
+    --mk-indigo: #4f46e5;
+    --mk-indigo-soft: rgba(79, 70, 229, 0.11);
+    --mk-navy: #0f172a;
+    --mk-success: #16a34a;
+    --mk-error: #dc2626;
+
+    /* Light Mode Surfaces & Text (Exact MathKAA tokens.css) */
+    --bg-page: #f4f7fb;
+    --bg-surface: #ffffff;
+    --bg-subtle: #edf2f9;
+    --bg-ice: #e0f0ff;
+    --bg-mint: #ecfdf5;
+
+    --text-main: #0f172a;
+    --text-heading: #10213e;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --border-color: #dce6f3;
+    --border-strong: #c5d4e8;
+
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+    /* Tri-color KAA Prefix (Light) */
+    --kaa-k: #2563eb;
+    --kaa-a1: #0d9488;
+    --kaa-a2: #d97706;
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    /* Dark Mode Surfaces & Text (Exact MathKAA tokens.css) */
+    --bg-page: #0b1220;
+    --bg-surface: #131e33;
+    --bg-subtle: #1b2842;
+    --bg-ice: #162a48;
+    --bg-mint: #0d2e28;
+
+    --text-main: #edf4ff;
+    --text-heading: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    --border-color: #263653;
+    --border-strong: #374b70;
+
+    --mk-blue-soft: rgba(96, 165, 250, 0.16);
+    --mk-teal-soft: rgba(45, 212, 191, 0.15);
+    --mk-amber-soft: rgba(251, 191, 36, 0.16);
+    --mk-indigo-soft: rgba(129, 140, 248, 0.18);
+
+    --shadow-sm: 0 1px 3px rgba(2, 6, 23, 0.35);
+    --shadow-md: 0 12px 28px -8px rgba(2, 6, 23, 0.55);
+
+    /* Tri-color KAA Prefix (Dark compensated for high contrast) */
+    --kaa-k: #60a5fa;
+    --kaa-a1: #2dd4bf;
+    --kaa-a2: #fbbf24;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* MathKAA Tri-Color KAA Brand Letters */
+.kaa-k {
+  color: var(--kaa-k);
+}
+
+.kaa-a1 {
+  color: var(--kaa-a1);
+}
+
+.kaa-a2 {
+  color: var(--kaa-a2);
+}
+
+/* MathKAA Active Sidebar Navigation Gradient */
+.mk-nav-active {
+  background: linear-gradient(115deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.42);
+}
+
+/* MathKAA Hero Surface Gradient */
+.mk-hero-surface {
+  background: linear-gradient(135deg, var(--bg-surface) 38%, var(--bg-ice) 100%);
+  box-shadow: var(--shadow-md);
+}
+
+/* MathKAA Surface Card */
+.mk-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+/* MathKAA Button Variants */
+.mk-btn-primary {
+  background: linear-gradient(115deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35);
+}
+
+.mk-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.mk-btn-teal {
+  background: linear-gradient(115deg, #0d9488 0%, #0f766e 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(13, 148, 136, 0.32);
+}
+
+.mk-btn-teal:hover {
+  filter: brightness(1.06);
+}
+
+.mk-btn-amber {
+  background: linear-gradient(115deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(217, 119, 6, 0.3);
+}
+
+.mk-btn-amber:hover {
+  filter: brightness(1.06);
+}
+
+/* Official College Board Bluebook dashed divider motif (always light inside exam) */
+.bluebook-dashed-border-b {
+  background-image: repeating-linear-gradient(
+    to right,
+    #64748b 0px,
+    #64748b 20px,
+    transparent 20px,
+    transparent 26px
+  );
+  background-position: bottom;
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+}
+
+.bluebook-dashed-border-t {
+  background-image: repeating-linear-gradient(
+    to right,
+    #64748b 0px,
+    #64748b 20px,
+    transparent 20px,
+    transparent 26px
+  );
+  background-position: top;
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+}
+
+/* KaTeX spacing polish */
+.katex-display {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
