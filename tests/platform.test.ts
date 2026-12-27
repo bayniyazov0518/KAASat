@@ -52,6 +52,16 @@ describe('question bank', () => {
   });
 });
 
+test('test 4 has the size and the mix of topics of the real exam', () => {
+  const module = (m: string) => SEED_QUESTIONS.filter((q) => q.testId === 'kaasat_practice_4' && q.module === m);
+  for (const second of ['module2_easy', 'module2_hard']) {
+    const questions = [...module('module1'), ...module(second)];
+    expect(questions.length).toBe(44);
+    const count = (d: string) => questions.filter((q) => q.domain === d).length;
+    expect([count('algebra'), count('advanced_math'), count('problem_solving'), count('geometry_trig')]).toEqual([15, 15, 7, 7]);
+  }
+});
+
 test('an escaped dollar sign stays inside its formula', () => {
   expect(tokenizeMath('costs $\\$60$ now')).toEqual([
     { type: 'text', content: 'costs ' },
