@@ -43,19 +43,6 @@ function draw(figure: Figure): { title: string; body: React.ReactNode } {
         ),
       };
     }
-    case 'equilateral': {
-      const half = 72, y = 145, top = y - half * Math.sqrt(3);
-      return {
-        title: 'Equilateral triangle with its height',
-        body: (
-          <>
-            <polygon points={`${130 - half},${y} ${130 + half},${y} 130,${top}`} fill="#F8FAFC" stroke={INK} strokeWidth="2" />
-            <line x1="130" y1={top} x2="130" y2={y} stroke={BLUE} strokeWidth="1.8" strokeDasharray="4 3" />
-            <rect x="130" y={y - 10} width="10" height="10" fill="none" stroke={BLUE} strokeWidth="1.3" />
-          </>
-        ),
-      };
-    }
     case 'arc': {
       const [bx, by] = point(130, 85, 64, figure.degrees);
       return {
@@ -175,20 +162,6 @@ function draw(figure: Figure): { title: string; body: React.ReactNode } {
         ),
       };
     }
-    case 'cylinder':
-      return {
-        title: 'Right circular cylinder',
-        body: (
-          <>
-            <path d="M 80 36 V 130 A 50 15 0 0 0 180 130 V 36" fill="#F8FAFC" stroke={INK} strokeWidth="2" />
-            <path d="M 80 130 A 50 15 0 0 1 180 130" fill="none" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4 3" />
-            <ellipse cx="130" cy="36" rx="50" ry="15" fill="#F8FAFC" stroke={INK} strokeWidth="2" />
-            <line x1="130" y1="36" x2="180" y2="36" stroke={BLUE} strokeWidth="1.6" />
-            <Label x={153} y={32} color={BLUE}>r</Label>
-            <Label x={191} y={88}>h</Label>
-          </>
-        ),
-      };
     case 'cones': {
       // The radii are in the ratio 1 : 3, as in the question.
       const cone = (cx: number, r: number) => (

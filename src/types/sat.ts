@@ -48,14 +48,12 @@ export interface PracticeTest {
 export type Figure =
   /** Right angle at the second name; legs are [first–second, second–third]. */
   | { kind: 'triangle'; legs: [number, number]; names: [string, string, string] }
-  | { kind: 'equilateral' }
   | { kind: 'arc'; degrees: number; names?: boolean }
   | { kind: 'inscribed'; central: number }
   /** `angle` is the interior angle below the upper line, right of the transversal. */
   | { kind: 'parallel'; angle: number; top: string; bottom: string; names?: boolean }
   | { kind: 'parabola'; a: number; h: number; k: number; line?: number }
   | { kind: 'scatter'; trend: 'up' | 'down' }
-  | { kind: 'cylinder' }
   | { kind: 'cones' };
 
 export interface SatQuestion {
