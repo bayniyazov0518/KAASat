@@ -25,6 +25,21 @@ export function parseSatNumericAnswer(raw: string): number | null {
 }
 
 /**
+ * An exact value is always right. A longer decimal may be cut off or rounded only where it
+ * fills the five-character space: for 1/3 that is .3333 or 0.333, but not 0.33.
+ */
+function matchesSprValue(raw: string, target: number): boolean {
+  const value = parseSatNumericAnswer(raw);
+  if (value === null) return false;
+  if (Math.abs(value - target) < 1e-9) return true;
+  const digits = raw.replace(/\s+/g, '').replace(',', '.').replace(/^[+-]/, '');
+  if (digits.includes('/') || !digits.includes('.') || digits.length < 5) return false;
+  const scale = 10 ** digits.split('.')[1].length;
+  const shown = Math.round(value * scale);
+  return shown === Math.trunc(target * scale) || shown === Math.round(target * scale);
+}
+
+/**
  * Checks whether a student's answer matches a Digital SAT question's accepted answers.
  */
 export function isQuestionAnswerCorrect(question: SatQuestion, userAnswer: string | undefined): boolean {
@@ -35,25 +50,15 @@ export function isQuestionAnswerCorrect(question: SatQuestion, userAnswer: strin
     return question.correctAnswers.some((ans) => ans.trim().toUpperCase() === trimmed.toUpperCase());
   }
 
-  // SPR numeric equivalence check
-  const userNum = parseSatNumericAnswer(trimmed);
-  for (const accepted of question.correctAnswers) {
-    if (accepted.trim().toLowerCase() === trimmed.toLowerCase()) {
-      return true;
-    }
-    const acceptedNum = parseSatNumericAnswer(accepted);
-    if (userNum !== null && acceptedNum !== null) {
-      if (Math.abs(userNum - acceptedNum) <= 0.005) {
-        return true;
-      }
-    }
-  }
-  return false;
+  return question.correctAnswers.some((accepted) => {
+    const target = parseSatNumericAnswer(accepted);
+    return target !== null && matchesSprValue(trimmed, target);
+  });
 }
 
 /**
  * Determines adaptive Module 2 track based on Module 1 performance.
- * Official Digital SAT routes students to Upper (Hard) at roughly >= 64% accuracy on Module 1.
+ * The College Board does not publish its routing rule; 64% is this practice test's own threshold.
  */
 export function determineAdaptiveTrack(module1Correct: number, module1Total: number): 'easy' | 'hard' {
   if (module1Total <= 0) return 'easy';
@@ -61,7 +66,8 @@ export function determineAdaptiveTrack(module1Correct: number, module1Total: num
 }
 
 /**
- * Computes a realistic Digital SAT Math scaled score (200 to 800, rounded to nearest 10)
+ * Estimates a Digital SAT Math score (200 to 800, rounded to nearest 10). The real scale is not
+ * published and depends on the questions, so this is only a guide,
  * accounting for adaptive Module 2 track (Lower track caps around ~600, Upper track reaches 800).
  */
 export function computeScaledSatMathScore(

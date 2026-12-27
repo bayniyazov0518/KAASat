@@ -154,7 +154,7 @@ export const ReferenceSheetModal: React.FC<ReferenceSheetModalProps> = ({
             ))}
           </div>
 
-          {/* Row 3: Official Circle & Triangle Facts */}
+          {/* Row 3: Circle & Triangle Facts */}
           <div className="bg-[var(--bg-subtle)] border border-[var(--border-color)] rounded-[12px] p-4 space-y-1.5">
             <div className="text-xs font-bold text-[var(--text-heading)]">{t.notesTitle}</div>
             <ul className="list-disc list-inside text-sm text-[var(--text-secondary)] space-y-1">

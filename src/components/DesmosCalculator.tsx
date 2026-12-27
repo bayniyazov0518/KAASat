@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw, Plus, Trash2 } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { LangCode } from '../types/sat';
 import { TRANSLATIONS } from '../lib/i18n';
+import { IS_PLATFORM } from '../lib/platform';
+import { GraphCalculator } from './GraphCalculator';
 
 declare global {
   interface Window {
@@ -75,203 +77,6 @@ function loadDesmosScript(): Promise<boolean> {
   return desmosScriptPromise;
 }
 
-// --- Built-in Safe Fallback Plotter when Desmos CDN is unreachable ---
-function safeEvalMathExpr(raw: string, xVal: number): number | null {
-  try {
-    let expr = raw
-      .replace(/^y\s*=\s*/i, '')
-      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '(($1)/($2))')
-      .replace(/\\sqrt\{([^}]+)\}/g, 'Math.sqrt($1)')
-      .replace(/\\left\|([^|]+)\\right\|/g, 'Math.abs($1)')
-      .replace(/\\cdot/g, '*')
-      .replace(/\^/g, '**')
-      .replace(/(\d)(x)/gi, '$1*$2')
-      .replace(/(\))(\()/g, '$1*$2')
-      .replace(/(\d)(\()/g, '$1*$2')
-      .replace(/\bpi\b|\\pi/gi, 'Math.PI')
-      .replace(/\bsin\b/gi, 'Math.sin')
-      .replace(/\bcos\b/gi, 'Math.cos')
-      .replace(/\btan\b/gi, 'Math.tan')
-      .replace(/\bsqrt\b/gi, 'Math.sqrt')
-      .replace(/\babs\b/gi, 'Math.abs');
-
-    if (/[^0-9xX+\-*/().,\sMathPIncostaqrb_]/.test(expr)) {
-      return null;
-    }
-    const fn = new Function('x', `return (${expr});`);
-    const result = fn(xVal);
-    return typeof result === 'number' && Number.isFinite(result) ? result : null;
-  } catch {
-    return null;
-  }
-}
-
-const FallbackGraphingCalculator: React.FC<{
-  lang: LangCode;
-  initialExprs?: DesmosExpr[];
-}> = ({ lang, initialExprs }) => {
-  const t = TRANSLATIONS[lang];
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [rows, setRows] = useState<Array<{ id: string; text: string; color: string }>>(() =>
-    initialExprs && initialExprs.length > 0
-      ? initialExprs.map((e, i) => ({
-          id: e.id || `r${i}`,
-          text: e.latex,
-          color: e.color || ['#1D4ED8', '#DC2626', '#15803D', '#7C3AED'][i % 4],
-        }))
-      : [{ id: 'r1', text: 'y = x^2 - 4', color: '#1D4ED8' }]
-  );
-
-  useEffect(() => {
-    if (initialExprs && initialExprs.length > 0) {
-      setRows(
-        initialExprs.map((e, i) => ({
-          id: e.id || `r${i}`,
-          text: e.latex,
-          color: e.color || ['#1D4ED8', '#DC2626', '#15803D', '#7C3AED'][i % 4],
-        }))
-      );
-    }
-  }, [initialExprs]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = canvas.width;
-    const h = canvas.height;
-    const scale = 28;
-    const ox = w / 2;
-    const oy = h / 2;
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, w, h);
-
-    // Grid
-    ctx.strokeStyle = '#E2E8F0';
-    ctx.lineWidth = 1;
-    for (let x = ox % scale; x < w; x += scale) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (let y = oy % scale; y < h; y += scale) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-
-    // Axes
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, oy);
-    ctx.lineTo(w, oy);
-    ctx.moveTo(ox, 0);
-    ctx.lineTo(ox, h);
-    ctx.stroke();
-
-    // Plot curves
-    for (const row of rows) {
-      if (!row.text.trim()) continue;
-      ctx.strokeStyle = row.color;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      let started = false;
-      for (let px = 0; px < w; px += 2) {
-        const xVal = (px - ox) / scale;
-        const yVal = safeEvalMathExpr(row.text, xVal);
-        if (yVal === null || Math.abs(yVal) > 50) {
-          started = false;
-          continue;
-        }
-        const py = oy - yVal * scale;
-        if (!started) {
-          ctx.moveTo(px, py);
-          started = true;
-        } else {
-          ctx.lineTo(px, py);
-        }
-      }
-      ctx.stroke();
-    }
-  }, [rows]);
-
-  return (
-    <div className="flex flex-col h-full bg-white border border-slate-200 rounded-lg overflow-hidden">
-      <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between">
-        <span>{t.desmos.fallbackBanner}</span>
-        <button
-          type="button"
-          onClick={() =>
-            setRows((prev) => [
-              ...prev,
-              {
-                id: `r_${Date.now()}`,
-                text: '',
-                color: ['#1D4ED8', '#DC2626', '#15803D', '#7C3AED'][prev.length % 4],
-              },
-            ])
-          }
-          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#1E40AF] hover:bg-blue-50 rounded"
-        >
-          <Plus className="w-3.5 h-3.5" /> Add
-        </button>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0">
-        <div className="md:col-span-5 border-r border-slate-200 p-2.5 space-y-2 overflow-y-auto">
-          {rows.map((row, idx) => {
-            const evalVal = !row.text.includes('x') && !row.text.includes('y')
-              ? safeEvalMathExpr(row.text, 0)
-              : null;
-            return (
-              <div key={row.id} className="border border-slate-200 rounded-md p-2 space-y-1">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: row.color }}
-                  />
-                  <input
-                    value={row.text}
-                    onChange={(e) =>
-                      setRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, text: e.target.value } : r))
-                      )
-                    }
-                    placeholder="y = 2x + 1"
-                    className="w-full text-xs font-mono text-slate-900 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setRows((prev) => prev.filter((_, i) => i !== idx))}
-                    className="text-slate-400 hover:text-red-600"
-                    aria-label="Remove expression"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                {evalVal !== null && (
-                  <div className="text-right font-mono text-xs text-slate-600">
-                    = {Number(evalVal.toFixed(4))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div className="md:col-span-7 flex items-center justify-center bg-white p-2">
-          <canvas ref={canvasRef} width={440} height={340} className="w-full h-full object-contain" />
-        </div>
-      </div>
-    </div>
-  );
-};
-
 export const DesmosCalculator: React.FC<DesmosCalculatorProps> = ({
   lang,
   expressions,
@@ -282,9 +87,14 @@ export const DesmosCalculator: React.FC<DesmosCalculatorProps> = ({
   const t = TRANSLATIONS[lang];
   const containerRef = useRef<HTMLDivElement | null>(null);
   const calcRef = useRef<DesmosCalculatorInstance | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>(
+    IS_PLATFORM ? 'fallback' : 'loading'
+  );
 
   useEffect(() => {
+    // The key below is the public demo key of Desmos, for development only. MathKAA therefore
+    // uses its own calculator and loads no script from another site.
+    if (IS_PLATFORM) return;
     let active = true;
     loadDesmosScript().then((loaded) => {
       if (!active) return;
@@ -346,7 +156,7 @@ export const DesmosCalculator: React.FC<DesmosCalculatorProps> = ({
   if (status === 'fallback') {
     return (
       <div className={heightClass}>
-        <FallbackGraphingCalculator lang={lang} initialExprs={expressions} />
+        <GraphCalculator lang={lang} expressions={expressions} expressionTrigger={expressionTrigger} />
       </div>
     );
   }

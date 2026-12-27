@@ -3,12 +3,12 @@ import { PracticeTest, SatQuestion } from '../types/sat';
 export const SEED_PRACTICE_TESTS: PracticeTest[] = [
   {
     id: 'kaasat_practice_1',
-    title: 'KAASat Official Practice Test 1',
+    title: 'KAASat Practice Test 1',
     order: 1,
     descriptionKaa:
-      'Tolıq adaptiv Digital SAT Math imtixanı: 1-modul (Routing, 12 soraw) hám nátiyjege qaray 2-modul Upper (Hard) yamasa Lower (Easy). Barlıq 4 rásmiy baǵdar qamtılǵan.',
+      'Tolıq adaptiv Digital SAT Math imtixanı: 1-modul (Routing, 12 soraw) hám nátiyjege qaray 2-modul Upper (Hard) yamasa Lower (Easy). Barlıq 4 baǵdar qamtılǵan.',
     descriptionUz:
-      'Toʻliq adaptiv Digital SAT Math imtihoni: 1-modul (Routing, 12 savol) va natijaga qarab 2-modul Upper (Hard) yoki Lower (Easy). Barcha 4 rasmiy yoʻnalish qamrab olingan.',
+      'Toʻliq adaptiv Digital SAT Math imtihoni: 1-modul (Routing, 12 savol) va natijaga qarab 2-modul Upper (Hard) yoki Lower (Easy). Barcha 4 yoʻnalish qamrab olingan.',
     descriptionRu:
       'Полный адаптивный экзамен Digital SAT Math: Модуль 1 (маршрутизация, 12 вопросов) и автоматический переход в Модуль 2 Upper (Hard) или Lower (Easy).',
     durationMinutesPerModule: 35,
@@ -18,7 +18,7 @@ export const SEED_PRACTICE_TESTS: PracticeTest[] = [
   },
   {
     id: 'kaasat_practice_2',
-    title: 'KAASat Official Practice Test 2 (High-Yield Sprint)',
+    title: 'KAASat Practice Test 2 (High-Yield Sprint)',
     order: 2,
     descriptionKaa:
       '700–800 ball ushın joqarı jiyilikte ushırasatuǵın SAT Math sorawlarınan dúzilgen adaptiv mock imtixan: Desmos regressiya, parametr k, geometriya hám funkciyalar.',
@@ -33,7 +33,7 @@ export const SEED_PRACTICE_TESTS: PracticeTest[] = [
   },
   {
     id: 'kaasat_practice_3',
-    title: 'KAASat Official Practice Test 3 (800-Score Challenge)',
+    title: 'KAASat Practice Test 3 (800-Score Challenge)',
     order: 3,
     descriptionKaa:
       'Úshinshi tolıq adaptiv Digital SAT Math imtixanı: 1-modul (12 routing soraw) hám 2-modul Upper (Hard) / Lower (Easy). Diskriminant, sheńber teńlemesi, trigonometriya hám funkciyalar.',
@@ -142,7 +142,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Parallel lines and transversals',
     difficulty: 'easy',
     type: 'spr',
-    svgDiagram: 'parallel_lines',
+    figure: { kind: 'parallel', angle: 58, top: 'x°', bottom: 'y°', names: true },
     promptEn:
       'In the figure above, lines $m$ and $n$ are parallel and cut by a transversal. If the acute angle $x^\\circ$ measures $58^\\circ$, and $y^\\circ$ is the obtuse interior angle supplementary to $x^\\circ$, what is the value of $y$?',
     choices: [],
@@ -251,7 +251,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Quadratic vertex form',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'parabola_vertex',
+    figure: { kind: 'parabola', a: 1, h: 4, k: -9 },
     promptEn:
       'The function $f$ is defined by $f(x) = (x - 4)^2 - 9$. What is the minimum value of $f(x)$?',
     choices: ['$-9$', '$-4$', '$4$', '$7$'],
@@ -278,7 +278,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Right triangle trigonometry',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'right_triangle',
+    figure: { kind: 'triangle', legs: [9, 12], names: ['A', 'B', 'C'] },
     promptEn:
       'In right triangle $ABC$, angle $B$ is a right angle, $AB = 9$, and $BC = 12$. What is the value of $\\cos(C)$?',
     choices: ['$\\frac{3}{5}$', '$\\frac{4}{5}$', '$\\frac{3}{4}$', '$\\frac{5}{4}$'],
@@ -501,7 +501,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Circle arc length in radians',
     difficulty: 'hard',
     type: 'mcq',
-    svgDiagram: 'circle_arc',
+    figure: { kind: 'arc', degrees: 150, names: true },
     promptEn:
       'In the circle with center $O$ above, the radius is $12$ and the measure of central angle $AOB$ is $\\frac{5\\pi}{6}$ radians. What is the length of minor arc $AB$?',
     choices: ['$5\\pi$', '$10\\pi$', '$12\\pi$', '$20\\pi$'],
@@ -554,7 +554,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Volume scaling of similar solids',
     difficulty: 'hard',
     type: 'spr',
-    svgDiagram: 'cylinder_cone',
+    figure: { kind: 'cylinder' },
     promptEn:
       'Right circular cylinder $A$ has a volume of $24\\pi$ cubic centimeters. Right circular cylinder $B$ has a radius that is twice the radius of cylinder $A$ and a height that is half the height of cylinder $A$. What is the volume of cylinder $B$, divided by $\\pi$?',
     choices: [],
@@ -581,7 +581,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Linear regression & scatterplot',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'scatter_linear',
+    figure: { kind: 'scatter', trend: 'up' },
     promptEn:
       'A linear model predicts the height $y$ (in cm) of a plant after $x$ weeks using $y = 2.4x + 11.5$. According to the model, by how many centimeters is the plant predicted to grow over a $5$-week period?',
     choices: ['$2.4$', '$11.5$', '$12.0$', '$23.5$'],
@@ -973,7 +973,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Pythagorean theorem',
     difficulty: 'medium',
     type: 'spr',
-    svgDiagram: 'right_triangle',
+    figure: { kind: 'triangle', legs: [5, 12], names: ['', '', ''] },
     promptEn:
       'A right triangle has legs of length $5$ and $12$. What is the length of its hypotenuse?',
     choices: [],
@@ -1200,7 +1200,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Circle sector area',
     difficulty: 'hard',
     type: 'spr',
-    svgDiagram: 'circle_arc',
+    figure: { kind: 'arc', degrees: 80 },
     promptEn:
       'A circle has radius $9$. A sector of the circle has a central angle of $80^\\circ$. If the area of the sector is $k\\pi$, what is the value of $k$?',
     choices: [],
@@ -1278,7 +1278,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Special right triangles (30-60-90)',
     difficulty: 'hard',
     type: 'spr',
-    svgDiagram: 'right_triangle',
+    figure: { kind: 'equilateral' },
     promptEn:
       'An equilateral triangle has a perimeter of $36$. If its height is $h\\sqrt{3}$, what is the value of $h$?',
     choices: [],
@@ -1531,7 +1531,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Parallel lines & transversal angles',
     difficulty: 'easy',
     type: 'spr',
-    svgDiagram: 'parallel_lines',
+    figure: { kind: 'parallel', angle: 68, top: '68°', bottom: '(2x + 12)°' },
     promptEn:
       'Two parallel lines are intersected by a transversal. One of the interior angles measures $68^\\circ$, and the supplementary consecutive interior angle measures $(2x + 12)^\\circ$. What is the value of $x$?',
     choices: [],
@@ -1641,7 +1641,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Vertex form & minimum value',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'parabola_vertex',
+    figure: { kind: 'parabola', a: 2, h: 3, k: -8 },
     promptEn:
       'The quadratic function $f(x) = 2(x - 3)^2 - 8$ is graphed in the $xy$-plane. What is the minimum value of $f(x)$?',
     choices: ['$-8$', '$-3$', '$3$', '$8$'],
@@ -1668,7 +1668,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Right triangle trigonometry (SOH-CAH-TOA)',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'right_triangle',
+    figure: { kind: 'triangle', legs: [8, 15], names: ['A', 'C', 'B'] },
     promptEn:
       'In right triangle $ABC$, angle $C$ is $90^\\circ$, $AC = 8$, and $BC = 15$. What is the value of $\\sin A$?',
     choices: [
@@ -1808,7 +1808,6 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Circle equation (completing the square)',
     difficulty: 'hard',
     type: 'mcq',
-    svgDiagram: 'circle_arc',
     promptEn:
       'A circle in the $xy$-plane has the equation $x^2 - 10x + y^2 + 6y = 15$. What is the length of the radius of this circle?',
     choices: ['$5$', '$7$', '$15$', '$49$'],
@@ -1887,7 +1886,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Complementary angle trigonometry',
     difficulty: 'hard',
     type: 'mcq',
-    svgDiagram: 'right_triangle',
+    figure: { kind: 'triangle', legs: [5, 12], names: ['P', 'Q', 'R'] },
     promptEn:
       'In right triangle $PQR$, angle $Q$ is $90^\\circ$. If $\\cos P = \\frac{5}{13}$, what is the value of $\\sin R + \\cos R$?',
     choices: [
@@ -1924,7 +1923,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     choices: [],
     correctAnswers: ['-6'],
     explanationKaa:
-      '$3x + 5y = 20 \\implies y = -\\frac{3}{5}x + 4$, demek slope $-\\frac{3}{5}$. Perpendikulyar tuwrınıń slopı $m = \\frac{5}{3}$.\n$(6, 4)$ noqatın qoyamız: $4 = \\frac{5}{3}(6) + b \\implies 4 = 10 + b \\implies b = -6$.',
+      '$3x + 5y = 20 \\implies y = -\\frac{3}{5}x + 4$, demek slope $-\\frac{3}{5}$. Perpendikulyar tuwrınıń slope mánisi $m = \\frac{5}{3}$.\n$(6, 4)$ noqatın qoyamız: $4 = \\frac{5}{3}(6) + b \\implies 4 = 10 + b \\implies b = -6$.',
     explanationUz:
       'Perpendikulyar chiziq qiyaligi $m = 5/3$. $(6, 4)$ nuqtadan: $4 = (5/3)(6) + b \\implies b = -6$.',
     explanationRu:
@@ -2278,7 +2277,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     choices: ['$x^{\\frac{7}{9}}$', '$x^{\\frac{10}{18}}$', '$x^{\\frac{3}{2}}$', '$x^2$'],
     correctAnswers: ['C'],
     explanationKaa:
-      'Kókti bólshek dárejege ótkeremiz: $\\sqrt[3]{x^2} = x^{\\frac{2}{3}} = x^{\\frac{4}{6}}$. Kóbeytkende dárejeler qosıladı: $x^{\\frac{4}{6} + \\frac{5}{6}} = x^{\\frac{9}{6}} = x^{\\frac{3}{2}}$.',
+      'Túbirdi bólshek dárejege ótkeremiz: $\\sqrt[3]{x^2} = x^{\\frac{2}{3}} = x^{\\frac{4}{6}}$. Kóbeytkende dárejeler qosıladı: $x^{\\frac{4}{6} + \\frac{5}{6}} = x^{\\frac{9}{6}} = x^{\\frac{3}{2}}$.',
     explanationUz:
       '$\\sqrt[3]{x^2} = x^{2/3} = x^{4/6}$. Koʻpaytirganda darajalar qoʻshiladi: $x^{4/6 + 5/6} = x^{9/6} = x^{3/2}$.',
     explanationRu:
@@ -2303,12 +2302,12 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     choices: [],
     correctAnswers: ['4'],
     explanationKaa:
-      'Eki tárepti kvadratlaymız: $x + 12 = x^2 \\implies x^2 - x - 12 = 0 \\implies (x - 4)(x + 3) = 0$. $x = -3$ shetki tamır (sebebi $\\sqrt{9} = 3 \\ne -3$). Tek $x = 4$ durıs!',
+      'Eki tárepti kvadratlaymız: $x + 12 = x^2 \\implies x^2 - x - 12 = 0 \\implies (x - 4)(x + 3) = 0$. $x = -3$ bóten túbir (sebebi $\\sqrt{9} = 3 \\ne -3$). Tek $x = 4$ durıs!',
     explanationUz:
       'Kvadratga oshiramiz: $x^2 - x - 12 = 0 \\implies (x - 4)(x + 3) = 0$. $x = -3$ chet ildiz ($\\sqrt{9} = 3 \\ne -3$). Yagona yechim: $x = 4$.',
     explanationRu:
       'Возведём в квадрат: $x^2 - x - 12 = 0 \\implies (x - 4)(x + 3) = 0$. Корень $x = -3$ посторонний ($\\sqrt{9} = 3 \\ne -3$). Единственный ответ: $4$.',
-    desmosTipKaa: 'y = sqrt(x + 12) hám y = x sızıń; tek bir kesilisiw noqatı bar: (4, 4). Desmos shetki tamırdı avtomat shıǵarıp taslaydı!',
+    desmosTipKaa: 'y = sqrt(x + 12) hám y = x sızıń; tek bir kesilisiw noqatı bar: (4, 4). Desmos bóten túbirdi avtomat shıǵarıp taslaydı!',
     desmosTipUz: 'y = sqrt(x + 12) va y = x chizing — yagona kesishish (4, 4). Desmos chet ildizni avtomatik chiqarib tashlaydi!',
     desmosTipRu: 'Постройте y = sqrt(x + 12) и y = x: пересечение только в (4, 4), посторонний корень сразу отсеивается!',
     desmosPresetLatex: ['y = \\sqrt{x + 12}', 'y = x'],
@@ -2376,7 +2375,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Quadratic-linear tangency',
     difficulty: 'hard',
     type: 'spr',
-    svgDiagram: 'parabola_vertex',
+    figure: { kind: 'parabola', a: 1, h: 3, k: 4, line: 4 },
     promptEn:
       'In the $xy$-plane, the parabola $y = x^2 - 6x + c$ is tangent to the horizontal line $y = 4$ at exactly one point. What is the value of the constant $c$?',
     choices: [],
@@ -2466,7 +2465,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Line of best fit & residual',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'scatter_linear',
+    figure: { kind: 'scatter', trend: 'down' },
     promptEn:
       'A scatterplot models the price $y$, in dollars, of a used laptop based on its age $x$, in years, with the line of best fit $y = 920 - 115x$. A $4$-year-old laptop actually sold for $\\$510$. What is the residual (actual minus predicted) for this laptop, in dollars?',
     choices: ['$-50$', '$40$', '$50$', '$460$'],
@@ -2581,7 +2580,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     choices: ['$\\frac{3}{20}$', '$\\frac{1}{4}$', '$\\frac{3}{8}$', '$\\frac{3}{5}$'],
     correctAnswers: ['B'],
     explanationKaa:
-      'Shártli itimallıq tek Fizika oqıytugın $72$ oqıwshı arasınan esaplanadı: $P = \\frac{18}{72} = \\frac{1}{4}$.',
+      'Shártli itimallıq tek Fizika oqıytuǵın $72$ oqıwshı arasınan esaplanadı: $P = \\frac{18}{72} = \\frac{1}{4}$.',
     explanationUz:
       'Shartli ehtimollik faqat Fizika oʻqiydigan $72$ oʻquvchi orasidan olinadi: $\\frac{18}{72} = \\frac{1}{4}$.',
     explanationRu:
@@ -2670,7 +2669,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Inscribed vs. central angles',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'circle_arc',
+    figure: { kind: 'inscribed', central: 76 },
     promptEn:
       'Points $A$, $B$, and $C$ lie on a circle with center $O$. If the measure of inscribed angle $\\angle ABC$ is $38^\\circ$, what is the measure of central angle $\\angle AOC$ that intercepts the same minor arc $AC$?',
     choices: ['$19^\\circ$', '$38^\\circ$', '$76^\\circ$', '$142^\\circ$'],
@@ -2723,7 +2722,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: '45-45-90 special right triangle',
     difficulty: 'medium',
     type: 'mcq',
-    svgDiagram: 'right_triangle',
+    figure: { kind: 'triangle', legs: [10, 10], names: ['P', 'Q', 'R'] },
     promptEn:
       'In right triangle $PQR$, $\\angle Q = 90^\\circ$ and $\\angle P = 45^\\circ$. If the length of the hypotenuse $PR$ is $10\\sqrt{2}$, what is the area of triangle $PQR$?',
     choices: ['$25$', '$50$', '$50\\sqrt{2}$', '$100$'],
@@ -2776,7 +2775,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Volume ratio of similar 3D solids',
     difficulty: 'hard',
     type: 'spr',
-    svgDiagram: 'cylinder_cone',
+    figure: { kind: 'cones' },
     promptEn:
       'Two right circular cones are mathematically similar. The radius of the larger cone is $3$ times the radius of the smaller cone. If the volume of the smaller cone is $16\\pi$ cubic centimeters, and the volume of the larger cone is $k\\pi$ cubic centimeters, what is the value of $k$?',
     choices: [],
@@ -2829,7 +2828,7 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     subtopic: 'Parallel lines & same-side interior angles',
     difficulty: 'easy',
     type: 'mcq',
-    svgDiagram: 'parallel_lines',
+    figure: { kind: 'parallel', angle: 99, top: '(3x + 15)°', bottom: '(2x + 25)°', names: true },
     promptEn:
       'Two parallel lines $m$ and $n$ are cut by a transversal line $t$. Two same-side interior angles have measures $(3x + 15)^\\circ$ and $(2x + 25)^\\circ$. What is the value of $x$?',
     choices: ['$10$', '$24$', '$28$', '$36$'],

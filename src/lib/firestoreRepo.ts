@@ -376,7 +376,7 @@ export async function deletePracticeTestCloud(user: User, testId: string): Promi
   }
 }
 
-export async function publishQuestionCloud(user: User, q: Omit<SatQuestion, 'createdBy' | 'svgDiagram'>): Promise<void> {
+export async function publishQuestionCloud(user: User, q: Omit<SatQuestion, 'createdBy' | 'figure'>): Promise<void> {
   await assertAdmin(user);
   const id = sanitizeId(q.id);
   const path = `questions/${id}`;

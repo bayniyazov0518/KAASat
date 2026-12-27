@@ -44,6 +44,20 @@ export interface PracticeTest {
   source?: 'seed' | 'cloud';
 }
 
+/** Figures are drawn to scale from the numbers in the question. */
+export type Figure =
+  /** Right angle at the second name; legs are [first–second, second–third]. */
+  | { kind: 'triangle'; legs: [number, number]; names: [string, string, string] }
+  | { kind: 'equilateral' }
+  | { kind: 'arc'; degrees: number; names?: boolean }
+  | { kind: 'inscribed'; central: number }
+  /** `angle` is the interior angle below the upper line, right of the transversal. */
+  | { kind: 'parallel'; angle: number; top: string; bottom: string; names?: boolean }
+  | { kind: 'parabola'; a: number; h: number; k: number; line?: number }
+  | { kind: 'scatter'; trend: 'up' | 'down' }
+  | { kind: 'cylinder' }
+  | { kind: 'cones' };
+
 export interface SatQuestion {
   id: string;
   testId: string;
@@ -65,7 +79,7 @@ export interface SatQuestion {
   desmosPresetLatex: string[];
   published: boolean;
   createdBy: string;
-  svgDiagram?: 'right_triangle' | 'circle_arc' | 'parallel_lines' | 'scatter_linear' | 'parabola_vertex' | 'cylinder_cone';
+  figure?: Figure;
 }
 
 export interface GlossaryTerm {

@@ -15,7 +15,8 @@ import {
 import { LangCode, QuestionDifficulty, QuestionType, SatDomain, SatQuestion } from '../types/sat';
 import { getDesmosTipByLang, getExplanationByLang, TRANSLATIONS } from '../lib/i18n';
 import { isQuestionAnswerCorrect } from '../lib/scoring';
-import { MathText, QuestionDiagram } from '../components/MathText';
+import { MathText } from '../components/MathText';
+import { QuestionFigure } from '../components/QuestionFigure';
 import { DesmosCalculator, DesmosExpr } from '../components/DesmosCalculator';
 
 interface PracticeViewProps {
@@ -312,9 +313,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
             {/* Question Stem */}
             <div className="text-[16px] text-[var(--text-heading)] leading-relaxed">
-              {currentQ.svgDiagram && (
+              {currentQ.figure && (
                 <div className="mb-3 bg-white rounded-[12px] p-2 inline-block border border-[var(--border-color)]">
-                  <QuestionDiagram diagram={currentQ.svgDiagram} />
+                  <QuestionFigure figure={currentQ.figure} />
                 </div>
               )}
               <MathText text={currentQ.promptEn} />
@@ -373,7 +374,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   type="text"
                   disabled={checked}
                   value={selectedAnswer}
-                  onChange={(e) => setSelectedAnswer(e.target.value)}
+                  onChange={(e) => setSelectedAnswer(e.target.value.slice(0, 12))}
                   placeholder={t.bluebook.sprPlaceholder}
                   className="w-full px-3.5 py-2.5 font-mono-num text-base bg-[var(--bg-subtle)] text-[var(--text-heading)] border border-[var(--border-strong)] rounded-[11px] focus:outline-none focus:bg-[var(--bg-surface)] focus:border-[var(--mk-blue)]"
                 />

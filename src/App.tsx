@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import {
   AlertCircle,
   BookMarked,
@@ -19,7 +19,9 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { auth, signInWithGoogle, signOutUser } from './lib/firebase';
+import { signInWithGoogle, signOutUser, watchUser } from './lib/firebase';
+import { initialLang, initialTheme, IS_PLATFORM, listenToShell, savePreference, Theme } from './lib/platform';
+import { loadProgress, saveProgress } from './lib/localProgress';
 import {
   checkIsAdmin,
   deleteErrorLogEntryCloud,
@@ -83,20 +85,8 @@ function mergeById<T extends { id: string }>(base: T[], overrides: T[]): T[] {
 }
 
 export default function App() {
-  // Sync with MathKAA's `vm_lang` storage key as well as `kaasat_lang`
-  const [lang, setLang] = useState<LangCode>(() => {
-    if (typeof window === 'undefined') return 'kaa';
-    const saved =
-      window.localStorage.getItem('vm_lang') || window.localStorage.getItem('kaasat_lang');
-    return saved === 'uz' || saved === 'ru' || saved === 'kaa' ? saved : 'kaa';
-  });
-
-  // Sync with MathKAA's `vm_theme` storage key (Light / Dark mode)
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'light';
-    const saved = window.localStorage.getItem('vm_theme');
-    return saved === 'dark' ? 'dark' : 'light';
-  });
+  const [lang, setLang] = useState<LangCode>(initialLang);
+  const [theme, setTheme] = useState<Theme>(initialTheme);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [section, setSection] = useState<AppSection>('dashboard');
@@ -121,8 +111,9 @@ export default function App() {
   const [cloudTerms, setCloudTerms] = useState<GlossaryTerm[]>([]);
 
   // Student User Data
-  const [attempts, setAttempts] = useState<MockAttempt[]>([]);
-  const [errorLogs, setErrorLogs] = useState<ErrorLogEntry[]>([]);
+  const loadedProgress = useRef(useState(loadProgress)[0]);
+  const [attempts, setAttempts] = useState<MockAttempt[]>(loadedProgress.current.attempts);
+  const [errorLogs, setErrorLogs] = useState<ErrorLogEntry[]>(loadedProgress.current.errors);
 
   // Active Flows & Drawers
   const [activeExamTest, setActiveExamTest] = useState<PracticeTest | null>(null);
@@ -152,8 +143,21 @@ export default function App() {
       root.classList.remove('dark');
       root.setAttribute('data-theme', 'light');
     }
-    window.localStorage.setItem('vm_theme', theme);
+    savePreference('vm_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => (IS_PLATFORM ? listenToShell(setLang, setTheme) : undefined), []);
+
+  // Without an account the results stay in this browser
+  useEffect(() => {
+    const { attempts: savedAttempts, errors: savedErrors } = loadedProgress.current;
+    if (user || (attempts === savedAttempts && errorLogs === savedErrors)) return;
+    saveProgress({ attempts, errors: errorLogs });
+  }, [user, attempts, errorLogs]);
 
   // Ctrl+K shortcut for global search + click outside handler
   useEffect(() => {
@@ -211,12 +215,15 @@ export default function App() {
   }, [refreshCloudCatalog]);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+    const unsub = watchUser(async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
 
       if (!nextUser) {
         setIsAdmin(false);
+        loadedProgress.current = loadProgress();
+        setAttempts(loadedProgress.current.attempts);
+        setErrorLogs(loadedProgress.current.errors);
         return;
       }
 
@@ -229,8 +236,8 @@ export default function App() {
         if (profile.targetScore) setTargetScore(profile.targetScore);
         if (profile.preferredLang) {
           setLang(profile.preferredLang);
-          window.localStorage.setItem('vm_lang', profile.preferredLang);
-          window.localStorage.setItem('kaasat_lang', profile.preferredLang);
+          savePreference('vm_lang', profile.preferredLang);
+          savePreference('kaasat_lang', profile.preferredLang);
         }
 
         const [userAttempts, userErrors] = await Promise.all([
@@ -262,8 +269,8 @@ export default function App() {
 
   const handleChangeLang = (nextLang: LangCode) => {
     setLang(nextLang);
-    window.localStorage.setItem('vm_lang', nextLang);
-    window.localStorage.setItem('kaasat_lang', nextLang);
+    savePreference('vm_lang', nextLang);
+    savePreference('kaasat_lang', nextLang);
     if (user) {
       updateUserPreferences(user.uid, { preferredLang: nextLang }).catch(() => {});
     }
@@ -284,8 +291,6 @@ export default function App() {
 
   const handleSignOut = async () => {
     await signOutUser();
-    setAttempts([]);
-    setErrorLogs([]);
     setIsAdmin(false);
     if (section === 'admin') setSection('dashboard');
   };
@@ -332,19 +337,22 @@ export default function App() {
       setErrorLogs((prev) => [saved, ...prev.filter((e) => e.id !== saved.id)]);
     } else {
       const id = `err_${question.id}`;
-      const localEntry: ErrorLogEntry = {
-        id,
-        userId: 'guest',
-        questionId: question.id,
-        domain: question.domain,
-        userAnswer,
-        mistakeReason: 'concept',
-        note: '',
-        mastered: false,
-        attemptsCount: 1,
-        updatedAtMs: Date.now(),
-      };
-      setErrorLogs((prev) => [localEntry, ...prev.filter((e) => e.id !== id)]);
+      setErrorLogs((prev) => {
+        const earlier = prev.find((e) => e.id === id);
+        const entry: ErrorLogEntry = {
+          id,
+          userId: 'guest',
+          questionId: question.id,
+          domain: question.domain,
+          userAnswer,
+          mistakeReason: earlier?.mistakeReason ?? 'concept',
+          note: earlier?.note ?? '',
+          mastered: false,
+          attemptsCount: (earlier?.attemptsCount ?? 0) + 1,
+          updatedAtMs: Date.now(),
+        };
+        return [entry, ...prev.filter((e) => e.id !== id)];
+      });
     }
   };
 
@@ -395,8 +403,7 @@ export default function App() {
     return { matchedQuestions, matchedTerms, matchedHacks };
   }, [globalSearch, allQuestions, allGlossaryTerms]);
 
-  // ==================== FULL-SCREEN BLUEBOOK EXAM MODE ====================
-  // Strictly isolated in authentic College Board Bluebook light styling
+  // ==================== FULL-SCREEN EXAM MODE (always light) ====================
   if (activeExamTest) {
     return (
       <BluebookExamShell
@@ -693,6 +700,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] flex transition-colors">
       {/* ==================== MATHKAA COLLAPSIBLE DESKTOP SIDEBAR ==================== */}
+      {!IS_PLATFORM && (
       <aside
         className={`hidden lg:flex lg:flex-col bg-[var(--bg-surface)] border-r border-[var(--border-color)] shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
           sidebarCollapsed ? 'w-[74px]' : 'w-[252px]'
@@ -700,6 +708,7 @@ export default function App() {
       >
         {renderSidebarInner(sidebarCollapsed)}
       </aside>
+      )}
 
       {/* Mobile Navigation Drawer */}
       {mobileNavOpen && (
@@ -715,7 +724,27 @@ export default function App() {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* MathKAA Sticky Global Header (66px) */}
         <header className="h-[66px] bg-[var(--bg-surface)]/95 backdrop-blur-md border-b border-[var(--border-color)] px-4 md:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
-          {/* Left: Sidebar Toggle + Tri-Color Breadcrumb */}
+          {IS_PLATFORM ? (
+            <nav className="flex-1 min-w-0 flex gap-1 overflow-x-auto py-2" aria-label="KAASat">
+              {[...coreNavItems, ...toolNavItems].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={section === item.id ? 'page' : undefined}
+                  onClick={() => handleSelectNav(item.id)}
+                  className={`inline-flex items-center gap-1.5 shrink-0 px-3 min-h-11 rounded-[11px] text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                    section === item.id
+                      ? 'mk-nav-active'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-heading)]'
+                  }`}
+                >
+                  <item.icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                  {item.count !== undefined && <span className="font-mono-num text-[11px]">({item.count})</span>}
+                </button>
+              ))}
+            </nav>
+          ) : (
           <div className="flex items-center gap-2.5 min-w-0 shrink-0">
             <button
               type="button"
@@ -753,9 +782,10 @@ export default function App() {
               </span>
             </div>
           </div>
+          )}
 
           {/* Center: MathKAA Global Search (Ctrl+K) */}
-          <div ref={searchBoxRef} className="relative hidden md:block flex-1 max-w-md mx-2">
+          <div ref={searchBoxRef} className={`relative hidden ${IS_PLATFORM ? 'xl:block w-64 shrink-0' : 'md:block flex-1 max-w-md mx-2'}`}>
             <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={searchInputRef}
@@ -885,6 +915,7 @@ export default function App() {
           </div>
 
           {/* Right: KAA/UZ/RU Switcher + Light/Dark Toggle + Sign In */}
+          {!IS_PLATFORM && (
           <div className="flex items-center gap-2 shrink-0">
             <div
               className="flex items-center gap-0.5 p-1 bg-[var(--bg-subtle)] border border-[var(--border-color)] rounded-[10px]"
@@ -933,6 +964,7 @@ export default function App() {
               </button>
             )}
           </div>
+          )}
         </header>
 
         {authError && (

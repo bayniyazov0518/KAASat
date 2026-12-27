@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Typography — MathKAA Official Stack */
+    /* Typography — the MathKAA stack */
     --font-display: 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
@@ -170,7 +170,7 @@
   filter: brightness(1.06);
 }
 
-/* Official College Board Bluebook dashed divider motif (always light inside exam) */
+/* Exam screen dashed divider motif (always light inside exam) */
 .bluebook-dashed-border-b {
   background-image: repeating-linear-gradient(
     to right,
