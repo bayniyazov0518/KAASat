@@ -1,4 +1,5 @@
 import { PracticeTest, SatQuestion } from '../types/sat';
+import { PRACTICE_TEST_4, PRACTICE_TEST_4_QUESTIONS } from './practiceTest4';
 
 export const SEED_PRACTICE_TESTS: PracticeTest[] = [
   {
@@ -46,6 +47,7 @@ export const SEED_PRACTICE_TESTS: PracticeTest[] = [
     createdBy: 'system',
     source: 'seed',
   },
+  PRACTICE_TEST_4,
 ];
 
 export const SEED_QUESTIONS: SatQuestion[] = [
@@ -1919,23 +1921,23 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     module: 'module2_hard',
     questionNumber: 6,
     domain: 'algebra',
-    subtopic: 'Perpendicular lines',
+    subtopic: 'Parallel lines and intercepts',
     difficulty: 'hard',
     type: 'spr',
     promptEn:
-      'Line $\\ell$ in the $xy$-plane is perpendicular to the line $3x + 5y = 20$ and passes through the point $(6, 4)$. What is the $y$-coordinate of the $y$-intercept of line $\\ell$?',
+      'Line $\\ell$ in the $xy$-plane is parallel to the line $4x + 2y = 7$ and passes through the point $(-2, 9)$. At what value of $x$ does line $\\ell$ cross the $x$-axis?',
     choices: [],
-    correctAnswers: ['-6'],
+    correctAnswers: ['2.5', '5/2'],
     explanationKaa:
-      '$3x + 5y = 20 \\implies y = -\\frac{3}{5}x + 4$, demek slope $-\\frac{3}{5}$. Perpendikulyar tuwrınıń slope mánisi $m = \\frac{5}{3}$.\n$(6, 4)$ noqatın qoyamız: $4 = \\frac{5}{3}(6) + b \\implies 4 = 10 + b \\implies b = -6$.',
+      '$4x + 2y = 7$ tuwrısınıń múyeshlik koefficienti $-2$. Parallel tuwrı: $y = -2x + b$. $(-2, 9)$ noqatın qoyamız: $9 = 4 + b$, $b = 5$.\n$x$ kósherinde $-2x + 5 = 0$, demek $x = 2.5$.',
     explanationUz:
-      'Perpendikulyar chiziq qiyaligi $m = 5/3$. $(6, 4)$ nuqtadan: $4 = (5/3)(6) + b \\implies b = -6$.',
+      '$4x + 2y = 7$ ning burchak koeffitsiyenti $-2$. Parallel chiziq: $y = -2x + b$, $9 = 4 + b$, $b = 5$. $-2x + 5 = 0$ dan $x = 2.5$.',
     explanationRu:
-      'Угловой коэффициент исходной прямой $-\\frac{3}{5}$, перпендикулярной — $\\frac{5}{3}$. Подставляя $(6, 4)$: $4 = 10 + b \\implies b = -6$.',
-    desmosTipKaa: 'y = (5/3)x + b jazıp (6, 4) noqatın qoyıń -> b = -6.',
-    desmosTipUz: 'y = (5/3)x + b chizigʻini (6, 4) nuqtadan oʻtkazing -> b = -6.',
-    desmosTipRu: 'Постройте y = (5/3)x - 6 и убедитесь, что прямая проходит через (6, 4).',
-    desmosPresetLatex: ['3x + 5y = 20', 'y = \\frac{5}{3}x - 6', '(6, 4)'],
+      'Угловой коэффициент прямой $4x + 2y = 7$ равен $-2$. Параллельная прямая: $y = -2x + b$, $9 = 4 + b$, $b = 5$. Из $-2x + 5 = 0$ получаем $x = 2.5$.',
+    desmosTipKaa: 'y = -2x + 5 → x = 2.5',
+    desmosTipUz: 'y = -2x + 5 → x = 2.5',
+    desmosTipRu: 'y = -2x + 5 → x = 2.5',
+    desmosPresetLatex: ['y = -2x + 5', '(-2, 9)'],
     published: true,
     createdBy: 'system',
   },
@@ -2039,20 +2041,23 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     module: 'module2_easy',
     questionNumber: 5,
     domain: 'algebra',
-    subtopic: 'Slope between two points',
+    subtopic: 'Slope-intercept form',
     difficulty: 'easy',
     type: 'spr',
     promptEn:
-      'What is the slope of the line passing through the points $(2, 5)$ and $(6, 17)$?',
+      'In the $xy$-plane, the line $y = 4x + b$, where $b$ is a constant, passes through the point $(3, 5)$. What is the value of $b$?',
     choices: [],
-    correctAnswers: ['3'],
-    explanationKaa: '$m = \\frac{17 - 5}{6 - 2} = \\frac{12}{4} = 3$.',
-    explanationUz: '$m = (17 - 5)/(6 - 2) = 3$.',
-    explanationRu: '$m = \\frac{17 - 5}{6 - 2} = \\frac{12}{4} = 3$.',
-    desmosTipKaa: '(17 - 5) / (6 - 2) = 3.',
-    desmosTipUz: '(17 - 5) / (6 - 2) = 3.',
-    desmosTipRu: '(17 - 5) / (6 - 2) = 3.',
-    desmosPresetLatex: ['\\frac{17 - 5}{6 - 2}'],
+    correctAnswers: ['-7'],
+    explanationKaa:
+      '$x = 3$, $y = 5$ dep qoyamız: $5 = 4 \\cdot 3 + b$, $5 = 12 + b$, demek $b = -7$.',
+    explanationUz:
+      '$x = 3$, $y = 5$ ni qoʻyamiz: $5 = 12 + b$, demak $b = -7$.',
+    explanationRu:
+      'Подставим $x = 3$, $y = 5$: $5 = 12 + b$, значит $b = -7$.',
+    desmosTipKaa: '5 - 4 * 3 = -7',
+    desmosTipUz: '5 - 4 * 3 = -7',
+    desmosTipRu: '5 - 4 * 3 = -7',
+    desmosPresetLatex: ['y = 4x - 7', '(3, 5)'],
     published: true,
     createdBy: 'system',
   },
@@ -2403,28 +2408,23 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     module: 'practice',
     questionNumber: 13,
     domain: 'advanced_math',
-    subtopic: 'Exponential growth with doubling period',
+    subtopic: 'Interpreting exponential models',
     difficulty: 'medium',
     type: 'mcq',
     promptEn:
-      'A bacteria culture starts with $500$ cells and doubles every $3$ hours. Which function $N(t)$ models the number of cells after $t$ hours?',
-    choices: [
-      '$N(t) = 500(2)^{3t}$',
-      '$N(t) = 500(2)^{\\frac{t}{3}}$',
-      '$N(t) = 500(3)^{\\frac{t}{2}}$',
-      '$N(t) = 500 + 2\\cdot 3t$',
-    ],
-    correctAnswers: ['B'],
+      'The function $f(t) = 80(1.5)^{\\frac{t}{4}}$ models the number of members of an online chess club $t$ weeks after it opened. Which statement is the best interpretation of this model?',
+    choices: ['The club gains $80$ members every $4$ weeks.', 'The number of members increases by $50\\%$ every week.', 'The number of members increases by $50\\%$ every $4$ weeks.', 'The number of members increases by $150\\%$ every $4$ weeks.'],
+    correctAnswers: ['C'],
     explanationKaa:
-      'Baslanǵısh muǵdar $500$, kóbeytiwshi $2$, hár $3$ saatta bir ret 2 ese artadı, demek dáreje $\\frac{t}{3}$ boladı: $N(t) = 500(2)^{\\frac{t}{3}}$. Tekseriw: $t = 3 \\implies N(3) = 500 \\cdot 2^1 = 1000$.',
+      '$t$ $4$ ke artqanda dáreje kórsetkishi $\\frac{t}{4}$ $1$ ge artadı, sonda aǵzalar sanı $1.5$ ke kóbeyedi. $1.5$ ese — bul $50\\%$ ósiw. Demek san hár $4$ háptede $50\\%$ ósedi.',
     explanationUz:
-      'Boshlangʻich qiymat $500$, har $3$ soatda $2$ baravar ortadi: $N(t) = 500(2)^{t/3}$. Tekshirish: $t = 3$ da $1000$.',
+      '$t$ $4$ ga ortganda daraja koʻrsatkichi $\\frac{t}{4}$ $1$ ga ortadi va aʼzolar soni $1.5$ ga koʻpayadi. Bu $50\\%$ oʻsish. Demak son har $4$ haftada $50\\%$ oʻsadi.',
     explanationRu:
-      'Начальное число $500$, удвоение каждые $3$ часа даёт показатель $t/3$: $N(t) = 500(2)^{t/3}$. При $t = 3$ получаем $1000$.',
-    desmosTipKaa: 'N(t) = 500 * 2^{t/3} jazıp N(0)=500, N(3)=1000, N(6)=2000 ekenin tekseriń.',
-    desmosTipUz: 'N(t) = 500 * 2^{t/3} kiritib N(0)=500 va N(3)=1000 ekanini tekshiring.',
-    desmosTipRu: 'Проверьте в Desmos: N(0) = 500, N(3) = 1000, N(6) = 2000.',
-    desmosPresetLatex: ['N(t) = 500 \\cdot 2^{t/3}', 'N(3)'],
+      'Когда $t$ растёт на $4$, показатель $\\frac{t}{4}$ растёт на $1$, и число участников умножается на $1.5$. Это рост на $50\\%$. Значит число растёт на $50\\%$ каждые $4$ недели.',
+    desmosTipKaa: 'f(0) = 80, f(4) = 80 * 1.5 = 120',
+    desmosTipUz: 'f(0) = 80, f(4) = 80 * 1.5 = 120',
+    desmosTipRu: 'f(0) = 80, f(4) = 80 * 1.5 = 120',
+    desmosPresetLatex: ['y = 80(1.5)^{x/4}', '(4, 120)'],
     published: true,
     createdBy: 'system',
   },
@@ -2519,28 +2519,23 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     module: 'practice',
     questionNumber: 17,
     domain: 'problem_solving',
-    subtopic: 'Successive percent changes',
+    subtopic: 'Percent change',
     difficulty: 'hard',
     type: 'mcq',
     promptEn:
-      'The price of a jacket was increased by $25\\%$ in October and then decreased by $20\\%$ in November. Compared to its original price before October, what is the final price of the jacket?',
-    choices: [
-      'The same as the original price',
-      '$5\\%$ higher than the original price',
-      '$5\\%$ lower than the original price',
-      '$4\\%$ lower than the original price',
-    ],
-    correctAnswers: ['A'],
+      'The number of visitors to a museum rose from $12{,}500$ in one year to $15{,}000$ in the next year. In the third year it fell back to $12{,}500$. By what percent did the number of visitors fall in the third year, to the nearest tenth of a percent?',
+    choices: ['$12.5\\%$', '$16.7\\%$', '$20.0\\%$', '$25.0\\%$'],
+    correctAnswers: ['B'],
     explanationKaa:
-      'Dáslepki baha $P$ bolsın. $+25\\% \\implies 1.25P$, soń $-20\\% \\implies 1.25P \\cdot 0.80 = 1.00P$. Demek, sońǵı baha dáslepki baha menen birdey!',
+      'Azayıw $15{,}000 - 12{,}500 = 2{,}500$. Procent azayıwdan aldınǵı sannan esaplanadı: $\\frac{2{,}500}{15{,}000} \\approx 0.1667$, yaǵnıy $16.7\\%$. Ósiw $12{,}500$ den esaplanǵanı ushın $20\\%$ edi.',
     explanationUz:
-      'Dastlabki narx $P$ boʻlsin: $P \\cdot 1.25 \\cdot 0.80 = 1.00P$. Demak narx oʻzgarmadi.',
+      'Kamayish $2{,}500$. Foiz kamayishdan oldingi sondan hisoblanadi: $\\frac{2{,}500}{15{,}000} \\approx 0.1667$, yaʼni $16.7\\%$. Oʻsish $12{,}500$ dan hisoblangani uchun $20\\%$ edi.',
     explanationRu:
-      'Перемножим коэффициенты изменения: $1.25 \\cdot 0.80 = 1.00$. Итоговая цена равна исходной.',
-    desmosTipKaa: '1.25 * 0.80 = 1.00 — dáslepki bahaǵa teń (0% ózgeris).',
-    desmosTipUz: '1.25 * 0.80 = 1 — narx oʻzgarmagan.',
-    desmosTipRu: '1.25 * 0.80 = 1 — цена не изменилась.',
-    desmosPresetLatex: ['1.25 \\cdot 0.80'],
+      'Уменьшение $2{,}500$. Процент считают от числа до уменьшения: $\\frac{2{,}500}{15{,}000} \\approx 0.1667$, то есть $16.7\\%$. Рост считали от $12{,}500$, поэтому он был $20\\%$.',
+    desmosTipKaa: '2500 / 15000 = 0.1667',
+    desmosTipUz: '2500 / 15000 = 0.1667',
+    desmosTipRu: '2500 / 15000 = 0.1667',
+    desmosPresetLatex: ['\\frac{2500}{15000}'],
     published: true,
     createdBy: 'system',
   },
@@ -2850,5 +2845,5 @@ export const SEED_QUESTIONS: SatQuestion[] = [
     published: true,
     createdBy: 'system',
   },
+  ...PRACTICE_TEST_4_QUESTIONS,
 ];
-

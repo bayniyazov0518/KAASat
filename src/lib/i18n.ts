@@ -257,7 +257,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       navSubs: {
         dashboard: 'Statistika hám maqset',
         mock: '2 modul · 200–800 ball',
-        practice: '4 SAT baǵdarı · 105+ soraw',
+        practice: '4 SAT baǵdarı · 170+ soraw',
         desmos: 'Desmos ushın 6 usıl',
         glossary: '50 termin · EN/KAA/UZ/RU',
         errors: 'Qátelerdi taldaw',
@@ -321,7 +321,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     mock: {
       title: 'Adaptiv Mock testler',
       subtitle:
-        'Hár test Digital SAT formatında dúzilgen: 2 adaptiv modul, taymer, grafik kalkulyator hám formulalar beti. Testler haqıyqıy imtixannan qısqa: onda hár modulda 22 soraw boladı.',
+        'Hár test Digital SAT formatında dúzilgen: 2 adaptiv modul, taymer, grafik kalkulyator hám formulalar beti. 4-test haqıyqıy imtixanday tolıq kólemli (hár modulda 22 soraw), 1–3-testler qısqaraq.',
       startExam: 'Testti baslaw',
       module1Desc: '1-modul: Aralas qıyınlıqtaǵı routing sorawlar',
       adaptiveDesc: '2-modul: Nátiyjege qaray Upper (Hard) yamasa Lower (Easy)',
@@ -524,7 +524,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       navSubs: {
         dashboard: 'Statistika va maqsad',
         mock: '2 modul · 200–800 ball',
-        practice: '4 SAT yoʻnalish · 105+ savol',
+        practice: '4 SAT yoʻnalish · 170+ savol',
         desmos: 'Desmos uchun 6 usul',
         glossary: '50 atama · EN/KAA/UZ/RU',
         errors: 'Xatolarni tahlil qilish',
@@ -588,7 +588,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     mock: {
       title: 'Adaptiv Mock testlar',
       subtitle:
-        'Har bir test Digital SAT formatida tuzilgan: 2 adaptiv modul, taymer, grafik kalkulyator va formulalar sahifasi. Testlar haqiqiy imtihondan qisqa: unda har modulda 22 ta savol boʻladi.',
+        'Har bir test Digital SAT formatida tuzilgan: 2 adaptiv modul, taymer, grafik kalkulyator va formulalar sahifasi. 4-test haqiqiy imtihondek toʻliq hajmli (har modulda 22 savol), 1–3-testlar qisqaroq.',
       startExam: 'Testni boshlash',
       module1Desc: '1-modul: Aralash qiyinlikdagi routing savollar',
       adaptiveDesc: '2-modul: Natijaga qarab Upper (Hard) yoki Lower (Easy)',
@@ -791,7 +791,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       navSubs: {
         dashboard: 'Статистика и цель',
         mock: '2 модуля · 200–800 баллов',
-        practice: '4 раздела SAT · 105+ задач',
+        practice: '4 раздела SAT · 170+ задач',
         desmos: '6 приёмов для Desmos',
         glossary: '50 терминов · EN/KAA/UZ/RU',
         errors: 'Разбор ошибок',
@@ -855,7 +855,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     mock: {
       title: 'Адаптивные пробные тесты',
       subtitle:
-        'Каждый тест составлен в формате Digital SAT: 2 адаптивных модуля, таймер, графический калькулятор и лист формул. Тесты короче настоящего экзамена: там в каждом модуле 22 вопроса.',
+        'Каждый тест составлен в формате Digital SAT: 2 адаптивных модуля, таймер, графический калькулятор и лист формул. Тест 4 полноразмерный, как настоящий экзамен (22 вопроса в модуле), тесты 1–3 короче.',
       startExam: 'Начать тест',
       module1Desc: 'Модуль 1: Смешанная сложность (маршрутизация)',
       adaptiveDesc: 'Модуль 2: Автоматический выбор Upper (Hard) или Lower (Easy)',
